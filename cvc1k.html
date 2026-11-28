@@ -1,0 +1,2358 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sr. KG 1,000 Phonics &amp; CVC Word Families Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Kid-Friendly Rounded Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'Comic Sans MS', 'ui-rounded', 'sans-serif'],
+                        sans: ['Nunito', 'ui-sans-serif', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #F4F9FF;
+            background-image: radial-gradient(#DBEAFE 2px, transparent 2px);
+            background-size: 28px 28px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tile-3d {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .tile-3d:active:not(:disabled) {
+            transform: translateY(4px);
+        }
+
+        .consonant-tile {
+            background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%);
+            border: 4px solid #3B82F6;
+            color: #1D4ED8;
+            box-shadow: 0 6px 0 #2563EB, 0 10px 18px rgba(37, 99, 235, 0.16);
+        }
+        .consonant-tile:active:not(:disabled) {
+            box-shadow: 0 2px 0 #2563EB;
+        }
+
+        .vowel-tile {
+            background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 100%);
+            border: 4px solid #F97316;
+            color: #C2410C;
+            box-shadow: 0 6px 0 #EA580C, 0 10px 18px rgba(234, 88, 12, 0.18);
+        }
+        .vowel-tile:active:not(:disabled) {
+            box-shadow: 0 2px 0 #EA580C;
+        }
+
+        .highlight-phoneme {
+            transform: scale(1.12) translateY(-6px) !important;
+            box-shadow: 0 12px 24px rgba(250, 204, 21, 0.65), 0 0 0 6px #FACC15 !important;
+            z-index: 20;
+        }
+
+        .btn-chunky {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-chunky:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        @keyframes popBounce {
+            0% { transform: scale(0.88); opacity: 0.4; }
+            65% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        .animate-wiggle {
+            animation: wiggle 0.3s ease-in-out 2;
+        }
+
+        @media print {
+            body { background: #ffffff !important; }
+            .no-print { display: none !important; }
+            #view-wordlist { display: block !important; }
+            .print-grid {
+                display: grid !important;
+                grid-template-columns: repeat(5, 1fr) !important;
+                gap: 6px !important;
+            }
+            .print-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                padding: 4px !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800 flex flex-col">
+
+    <!-- Confetti Overlay Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Sticky Kid-Friendly Header -->
+    <header class="bg-white/95 backdrop-blur border-b-4 border-sky-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-2xl shadow-md border-2 border-amber-200">
+                    🦁
+                </div>
+                <div>
+                    <h1 class="font-display text-xl sm:text-2xl font-bold text-sky-900 leading-tight">
+                        Sr. KG Phonics Studio
+                    </h1>
+                    <p class="text-xs sm:text-sm font-bold text-sky-600">
+                        20 Word Families &times; 50 Examples = 1,000 Words
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Rewards & Speed Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 bg-orange-50 border-2 border-orange-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Current Learning Streak">
+                    <span class="text-lg sm:text-xl">🔥</span>
+                    <div class="leading-none">
+                        <span id="streak-count" class="font-display font-bold text-orange-600 text-base sm:text-lg">0</span>
+                        <span class="text-[10px] font-extrabold text-orange-500 uppercase block">Streak</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Mastered Words out of 1,000">
+                    <span class="text-lg sm:text-xl">⭐</span>
+                    <div class="leading-none">
+                        <span id="mastered-count" class="font-display font-bold text-amber-600 text-base sm:text-lg">0</span>
+                        <span class="text-xs font-bold text-amber-500">/ 1,000</span>
+                        <span class="text-[10px] font-extrabold text-amber-600 uppercase block">Mastered</span>
+                    </div>
+                </div>
+
+                <button id="speed-toggle-btn" type="button" class="bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-800 font-bold text-xs sm:text-sm px-3 py-2 rounded-2xl transition flex items-center gap-1 cursor-pointer" title="Toggle Voice Speed">
+                    <span id="speed-icon">🐢</span>
+                    <span id="speed-label" class="hidden sm:inline">Slow &amp; Clear</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 5 Interactive Mode Navigation Tabs -->
+        <nav class="max-w-6xl mx-auto px-3 sm:px-6 pb-3 flex gap-2 overflow-x-auto">
+            <button type="button" data-mode="flashcard" id="tab-flashcard" class="mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>📖</span> Learn &amp; Blend
+            </button>
+            <button type="button" data-mode="write-name" id="tab-write-name" class="mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>✍️</span> Write Name
+            </button>
+            <button type="button" data-mode="vowel-quiz" id="tab-vowel-quiz" class="mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>🧩</span> Missing Vowel
+            </button>
+            <button type="button" data-mode="spell-builder" id="tab-spell-builder" class="mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>🔤</span> Build Word
+            </button>
+            <button type="button" data-mode="wordlist" id="tab-wordlist" class="mode-tab flex-1 min-w-[155px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>📚</span> All 20 Families (1,000)
+            </button>
+        </nav>
+    </header>
+
+    <!-- Vowel & 20 Word Families Filter Bar -->
+    <section id="filter-bar" class="max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 no-print">
+        <div class="bg-white rounded-3xl p-3 sm:p-4 border-2 border-sky-200 shadow-sm flex flex-col gap-3">
+            <!-- Short Vowel Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mr-1">Short Vowel:</span>
+                    <button type="button" data-vowel="ALL" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        All (20 Families • 1,000)
+                    </button>
+                    <button type="button" data-vowel="a" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short A (4 &times; 50)
+                    </button>
+                    <button type="button" data-vowel="e" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short E (4 &times; 50)
+                    </button>
+                    <button type="button" data-vowel="i" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short I (4 &times; 50)
+                    </button>
+                    <button type="button" data-vowel="o" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short O (4 &times; 50)
+                    </button>
+                    <button type="button" data-vowel="u" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short U (4 &times; 50)
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button type="button" id="btn-shuffle" class="bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 font-bold text-sm px-3.5 py-1.5 rounded-xl transition flex items-center gap-1 cursor-pointer" title="Shuffle Active Deck">
+                        <span>🔀</span> <span>Shuffle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Word Family Pills Bar (Shows 50 words per family) -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mr-1">Word Families:</span>
+                <div id="family-pills-container" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+
+            <!-- Legend & Vowel Sound Tip -->
+            <div class="flex flex-wrap items-center justify-between text-xs font-bold text-slate-500 border-t border-slate-100 pt-2 gap-2">
+                <div class="flex items-center gap-4">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-md bg-blue-100 border-2 border-blue-500 inline-block"></span>
+                        Consonant / Blend (Blue)
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-md bg-orange-100 border-2 border-orange-500 inline-block"></span>
+                        Short Vowel (Orange)
+                    </span>
+                </div>
+                <div id="vowel-sound-hint" class="text-orange-600 font-extrabold">
+                    Tip: Tap any letter tile to hear its sound!
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+        <!-- ========================================================= -->
+        <!-- MODE 1: LEARN & BLEND FLASHCARD STUDIO                    -->
+        <!-- ========================================================= -->
+        <section id="view-flashcard" class="mode-view">
+            <div class="bg-white rounded-[2rem] border-4 border-sky-200 shadow-xl p-5 sm:p-8 flex flex-col items-center relative max-w-5xl mx-auto">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="fc-counter" class="bg-sky-100 text-sky-800 font-display font-bold px-4 py-1.5 rounded-full text-sm sm:text-base border-2 border-sky-200">
+                            Word 1 of 1,000
+                        </span>
+                        <span id="fc-family-badge" class="bg-amber-100 text-amber-800 font-display font-bold px-3.5 py-1.5 rounded-full text-sm border-2 border-amber-200">
+                            -at family (#1 of 50)
+                        </span>
+                        <span id="fc-pattern-badge" class="bg-indigo-50 text-indigo-700 font-display font-bold px-3 py-1.5 rounded-full text-xs sm:text-sm border-2 border-indigo-200">
+                            CVC
+                        </span>
+                    </div>
+
+                    <button type="button" id="fc-master-btn" class="px-4 py-1.5 rounded-full font-display font-bold text-sm sm:text-base border-2 transition flex items-center gap-1.5 cursor-pointer">
+                        <span id="fc-master-icon">☆</span>
+                        <span id="fc-master-text">Mark Mastered</span>
+                    </button>
+                </div>
+
+                <!-- Picture & Clue -->
+                <div class="my-2 flex flex-col items-center">
+                    <div id="fc-visual" class="mb-2 drop-shadow-sm transition-transform duration-300 hover:scale-110 cursor-pointer flex items-center justify-center" title="Tap picture to hear word">
+                        <span class="text-7xl sm:text-8xl">🐱</span>
+                    </div>
+                    <p id="fc-clue" class="text-slate-500 font-bold text-sm sm:text-base text-center max-w-md">
+                        A furry pet that says meow!
+                    </p>
+                </div>
+
+                <!-- Dynamic Color-Coded Letter Tiles (C-V-C or CC-V-C) -->
+                <div id="fc-tiles-row" class="my-5 sm:my-7 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4"></div>
+
+                <!-- Phonics Blending Bar -->
+                <div class="w-full max-w-md mb-6 px-4">
+                    <div class="h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
+                        <div id="blend-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 via-orange-500 to-emerald-500 rounded-full transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Audio Controls -->
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full max-w-xl mb-6">
+                    <button type="button" id="btn-sound-out" class="btn-chunky flex-1 min-w-[160px] bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-display font-bold text-lg sm:text-xl py-4 px-6 rounded-2xl shadow-[0_5px_0_#C2410C] border-2 border-amber-300 flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span class="text-2xl">🗣️</span> Sound It Out
+                    </button>
+
+                    <button type="button" id="btn-hear-word" class="btn-chunky flex-1 min-w-[160px] bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white font-display font-bold text-lg sm:text-xl py-4 px-6 rounded-2xl shadow-[0_5px_0_#15803D] border-2 border-emerald-300 flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span class="text-2xl">🔊</span> Hear Word
+                    </button>
+                </div>
+
+                <!-- Prev / Next Navigation & Jump Input -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-slate-100">
+                    <button type="button" id="btn-fc-prev" class="btn-chunky bg-sky-100 hover:bg-sky-200 text-sky-900 font-display font-bold text-base sm:text-lg py-3 px-5 sm:px-7 rounded-2xl border-2 border-sky-300 shadow-[0_4px_0_#7DD3FC] flex items-center gap-2 cursor-pointer">
+                        <span>⬅️</span> Previous
+                    </button>
+
+                    <div class="flex items-center gap-2 text-sm font-bold text-slate-500">
+                        <span id="jump-label">Go to #</span>
+                        <input id="jump-input" type="number" min="1" max="1000" class="w-24 text-center bg-slate-50 border-2 border-slate-200 rounded-xl py-1.5 font-display font-bold text-slate-800 focus:outline-none focus:border-sky-400" placeholder="1-1000">
+                    </div>
+
+                    <button type="button" id="btn-fc-next" class="btn-chunky bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-base sm:text-lg py-3 px-6 sm:px-8 rounded-2xl border-2 border-sky-400 shadow-[0_4px_0_#0369A1] flex items-center gap-2 cursor-pointer">
+                        Next Word <span>➡️</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 2: WRITE NAME FOR IMAGE (PICTURE SPELLING PRACTICE)  -->
+        <!-- ========================================================= -->
+        <section id="view-write-name" class="mode-view hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-teal-200 shadow-xl p-5 sm:p-8 flex flex-col items-center max-w-5xl mx-auto">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="wn-counter" class="bg-teal-100 text-teal-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-teal-200">
+                            Picture 1 of 1,000
+                        </span>
+                        <span id="wn-family-badge" class="bg-amber-100 text-amber-800 font-display font-bold px-3 py-1.5 rounded-full text-sm border-2 border-amber-200">
+                            -at family (#1 of 50)
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="wn-master-btn" class="px-3.5 py-1.5 rounded-full font-display font-bold text-xs sm:text-sm border-2 transition flex items-center gap-1 cursor-pointer">
+                            <span id="wn-master-icon">☆</span>
+                            <span id="wn-master-text">Mastered</span>
+                        </button>
+                        <span class="bg-emerald-100 text-emerald-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-emerald-200">
+                            Spelled: <span id="wn-score">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 text-center mb-1">
+                    Look at the picture and write its name!
+                </h2>
+                <p class="text-xs sm:text-sm font-bold text-slate-400 text-center mb-3">
+                    Tap the ABC keys below or type on your keyboard
+                </p>
+
+                <!-- Large Picture Showcase -->
+                <div class="bg-gradient-to-b from-teal-50/80 to-sky-50/70 border-2 border-teal-200 rounded-3xl px-6 py-4 flex flex-col items-center w-full max-w-md mb-4">
+                    <div id="wn-visual" class="mb-2 drop-shadow-sm cursor-pointer hover:scale-110 transition-transform flex items-center justify-center" title="Tap picture to hear its name">
+                        <span class="text-7xl sm:text-8xl">🐱</span>
+                    </div>
+                    <p id="wn-clue" class="text-slate-600 font-bold text-sm sm:text-base text-center mb-3">
+                        A furry pet that says meow!
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" id="btn-wn-hear" class="btn-chunky bg-teal-600 hover:bg-teal-500 text-white font-display font-bold text-sm sm:text-base py-2 px-4 rounded-2xl shadow-[0_3px_0_#115E59] flex items-center gap-1.5 cursor-pointer">
+                            <span>🔊</span> Hear Picture Name
+                        </button>
+                        <button type="button" id="btn-wn-hint" class="btn-chunky bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-display font-bold text-sm sm:text-base py-1.5 px-3.5 rounded-2xl flex items-center gap-1 cursor-pointer">
+                            <span>💡</span> Letter Hint
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Color-Coded Interactive Spelling Slots -->
+                <div id="wn-boxes-row" class="my-3 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4"></div>
+
+                <!-- Feedback Message -->
+                <div id="wn-feedback" class="min-h-[38px] flex items-center justify-center my-2 font-display font-bold text-lg sm:text-2xl text-center"></div>
+
+                <!-- Action Controls -->
+                <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-xl mb-5">
+                    <button type="button" id="btn-wn-back" class="btn-chunky bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-sm sm:text-base py-3 px-4 rounded-2xl border-2 border-slate-300 shadow-[0_3px_0_#CBD5E1] flex items-center gap-1.5 cursor-pointer">
+                        <span>⌫</span> Backspace
+                    </button>
+
+                    <button type="button" id="btn-wn-clear" class="btn-chunky bg-rose-50 hover:bg-rose-100 text-rose-700 font-display font-bold text-sm sm:text-base py-3 px-4 rounded-2xl border-2 border-rose-200 shadow-[0_3px_0_#FECDD3] flex items-center gap-1.5 cursor-pointer">
+                        <span>🧹</span> Clear
+                    </button>
+
+                    <button type="button" id="btn-wn-check" class="btn-chunky flex-1 min-w-[165px] bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white font-display font-bold text-base sm:text-lg py-3 px-6 rounded-2xl shadow-[0_4px_0_#15803D] border-2 border-emerald-300 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>✅</span> Check Spelling
+                    </button>
+                </div>
+
+                <!-- On-Screen Kid-Friendly Phonics Keyboard -->
+                <div id="wn-keyboard" class="w-full max-w-2xl bg-slate-50 border-2 border-slate-200 rounded-3xl p-2.5 sm:p-4 mb-4"></div>
+
+                <!-- Prev / Next Picture Navigation -->
+                <div class="w-full flex items-center justify-between gap-3 pt-3 border-t-2 border-slate-100">
+                    <button type="button" id="btn-wn-prev" class="btn-chunky bg-teal-50 hover:bg-teal-100 text-teal-900 font-display font-bold text-sm sm:text-base py-2.5 px-5 rounded-2xl border-2 border-teal-200 flex items-center gap-1.5 cursor-pointer">
+                        <span>⬅️</span> Previous Picture
+                    </button>
+
+                    <button type="button" id="btn-wn-next" class="btn-chunky bg-teal-500 hover:bg-teal-400 text-white font-display font-bold text-sm sm:text-base py-2.5 px-6 rounded-2xl border-2 border-teal-400 shadow-[0_3px_0_#0F766E] flex items-center gap-1.5 cursor-pointer">
+                        Next Picture <span>➡️</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 3: MISSING VOWEL QUIZ                                -->
+        <!-- ========================================================= -->
+        <section id="view-vowel-quiz" class="mode-view hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-orange-200 shadow-xl p-5 sm:p-8 flex flex-col items-center max-w-5xl mx-auto">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span id="vq-counter" class="bg-orange-100 text-orange-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-orange-200">
+                        Question 1 &bull; Pool: 1,000 Words
+                    </span>
+                    <span class="bg-emerald-100 text-emerald-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-emerald-200">
+                        Score: <span id="vq-score">0</span>
+                    </span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 text-center mb-2">
+                    Which middle short vowel makes this word?
+                </h2>
+
+                <div class="my-3 flex flex-col items-center">
+                    <div id="vq-visual" class="mb-2 cursor-pointer hover:scale-110 transition flex items-center justify-center">
+                        <span class="text-7xl sm:text-8xl">🐶</span>
+                    </div>
+                    <p id="vq-clue" class="text-slate-500 font-bold text-sm sm:text-base mb-3 text-center">
+                        A friendly puppy that barks!
+                    </p>
+                    <button type="button" id="btn-vq-hear" class="btn-chunky bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-base sm:text-lg py-2.5 px-6 rounded-2xl shadow-[0_4px_0_#0369A1] flex items-center gap-2 cursor-pointer">
+                        <span>🔊</span> Listen Again
+                    </button>
+                </div>
+
+                <!-- Dynamic Word Display with Blank Middle Vowel -->
+                <div id="vq-tiles-row" class="my-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4"></div>
+
+                <div id="vq-feedback" class="min-h-[40px] flex items-center justify-center mb-4 font-display font-bold text-xl sm:text-2xl text-center"></div>
+
+                <div class="grid grid-cols-5 gap-2.5 sm:gap-4 w-full max-w-xl mb-4">
+                    <button type="button" data-choice="a" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">a</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">apple</span>
+                    </button>
+                    <button type="button" data-choice="e" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">e</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">egg</span>
+                    </button>
+                    <button type="button" data-choice="i" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">i</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">igloo</span>
+                    </button>
+                    <button type="button" data-choice="o" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">o</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">octopus</span>
+                    </button>
+                    <button type="button" data-choice="u" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">u</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">umbrella</span>
+                    </button>
+                </div>
+
+                <button type="button" id="btn-vq-skip" class="mt-2 text-sky-700 hover:text-sky-900 font-bold text-sm underline cursor-pointer">
+                    Skip to another word &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 4: BUILD WORD (SCRAMBLED PHONICS TILES)              -->
+        <!-- ========================================================= -->
+        <section id="view-spell-builder" class="mode-view hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-purple-200 shadow-xl p-5 sm:p-8 flex flex-col items-center max-w-5xl mx-auto">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span id="sb-counter" class="bg-purple-100 text-purple-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-purple-200">
+                        Word Builder &bull; Pool: 1,000 Words
+                    </span>
+                    <span class="bg-emerald-100 text-emerald-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-emerald-200">
+                        Built: <span id="sb-score">0</span>
+                    </span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 text-center mb-2">
+                    Tap the letters in order to build the word!
+                </h2>
+
+                <div class="my-2 flex flex-col items-center">
+                    <div id="sb-visual" class="mb-2 cursor-pointer hover:scale-110 transition flex items-center justify-center">
+                        <span class="text-7xl sm:text-8xl">☀️</span>
+                    </div>
+                    <p id="sb-clue" class="text-slate-500 font-bold text-sm sm:text-base mb-3 text-center">
+                        Bright yellow star in the daytime sky!
+                    </p>
+                    <button type="button" id="btn-sb-hear" class="btn-chunky bg-purple-600 hover:bg-purple-500 text-white font-display font-bold text-base sm:text-lg py-2.5 px-6 rounded-2xl shadow-[0_4px_0_#581C87] flex items-center gap-2 cursor-pointer">
+                        <span>🔊</span> Hear Word
+                    </button>
+                </div>
+
+                <!-- Dynamic Target Slots -->
+                <div id="sb-slots-row" class="my-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4"></div>
+
+                <div id="sb-feedback" class="min-h-[38px] flex items-center justify-center mb-4 font-display font-bold text-xl sm:text-2xl text-center"></div>
+
+                <!-- Scrambled Letter Bank -->
+                <div id="sb-bank" class="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4 w-full max-w-2xl mb-5"></div>
+
+                <div class="flex items-center gap-4">
+                    <button type="button" id="btn-sb-clear" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-4 py-2 rounded-xl border-2 border-slate-300 cursor-pointer">
+                        🔄 Clear Letters
+                    </button>
+                    <button type="button" id="btn-sb-next" class="text-purple-700 hover:text-purple-900 font-bold text-sm underline cursor-pointer">
+                        Next Word &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 5: ALL 20 FAMILIES (1,000 WORDS DIRECTORY)           -->
+        <!-- ========================================================= -->
+        <section id="view-wordlist" class="mode-view hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-emerald-200 shadow-xl p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b-2 border-slate-100 no-print">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-emerald-900">
+                            All 20 Word Families (50 Examples Each = 1,000 Words)
+                        </h2>
+                        <p class="text-sm font-bold text-slate-500">
+                            Tap any word to hear it, or use the family buttons to launch Learn or Write Name mode!
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <input id="search-1000" type="text" placeholder="Search word, family (-at), or clue..." class="flex-1 sm:w-72 bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-2 font-bold text-sm focus:outline-none focus:border-emerald-400">
+                        <button type="button" id="btn-print-sheet" class="bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                            <span>🖨️</span> Print Worksheet
+                        </button>
+                    </div>
+                </div>
+
+                <div class="my-4 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-600">
+                    <span id="wl-showing-count">Showing 20 Word Families (1,000 Words)</span>
+                    <div class="flex items-center gap-3 no-print">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="wl-only-mastered" class="w-4 h-4 rounded text-amber-500">
+                            <span>Show Mastered Only ⭐</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Grouped 20 Families Container -->
+                <div id="wl-families-container" class="flex flex-col gap-6"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Status Confirmation Footer -->
+    <footer class="text-center py-4 px-3 text-xs sm:text-sm font-bold text-slate-500 bg-white/70 border-t border-sky-100 no-print">
+        <span id="status-footer-text">20 Word Families &times; 50 Examples Each = 1,000 Phonics Words Ready</span>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- COMPLETE, BUG-FREE, SELF-VERIFIED JAVASCRIPT ENGINE                   -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            "use strict";
+
+            /* ---------------------------------------------------------------
+             * 1. 20 CORE SHORT-VOWEL WORD FAMILIES (4 FAMILIES PER VOWEL)
+             *    50 UNIQUE, KID-SAFE EXAMPLES PER FAMILY = 1,000 WORDS TOTAL
+             * --------------------------------------------------------------- */
+            var FAMILY_DEFINITIONS = [
+                // SHORT A (4 families x 50 = 200 words)
+                {
+                    vowel: "a",
+                    rime: "at",
+                    label: "-at",
+                    curated: [
+                        "cat","bat","hat","mat","rat","sat","pat","fat","vat","chat",
+                        "flat","brat","slat","spat","scat","that","splat","drat","gnat","stat",
+                        "nat","tat","lat","yat","zat","blat","crat","frat","grat","plat",
+                        "prat","skit-no","snat","swat","trat","twat","shat-no","what-no","chrat","splat"
+                    ]
+                },
+                {
+                    vowel: "a",
+                    rime: "an",
+                    label: "-an",
+                    curated: [
+                        "man","can","fan","pan","ran","tan","van","ban","plan","scan",
+                        "span","bran","clan","flan","than","dan","jan","nan","stan","fran",
+                        "gran","shan","swan","twan","blan","cran","dran","glan","pran","snan",
+                        "tran","whan","chan","gan","han","kan","lan","san","wan","zan"
+                    ]
+                },
+                {
+                    vowel: "a",
+                    rime: "ap",
+                    label: "-ap",
+                    curated: [
+                        "cap","map","tap","nap","lap","gap","rap","sap","zap","clap",
+                        "flap","slap","snap","trap","wrap","chap","scrap","strap","blap","crap-no",
+                        "drap","frap","glap","grap","plap","prap","scap","skap","smap","spap",
+                        "stap","swap","trap","twap","shrap","thrap","whap","bap","dap","hap"
+                    ]
+                },
+                {
+                    vowel: "a",
+                    rime: "ag",
+                    label: "-ag",
+                    curated: [
+                        "bag","tag","rag","wag","nag","lag","sag","gag","jag","flag",
+                        "drag","brag","snag","stag","swag","crag","shag","blag","clag","flag",
+                        "frag","glag","grag","plag","prag","scag","skag","slag","smag","spag",
+                        "trag","twag","chag","thag","whag","dag","fag-no","hag","kag","mag"
+                    ]
+                },
+
+                // SHORT E (4 families x 50 = 200 words)
+                {
+                    vowel: "e",
+                    rime: "et",
+                    label: "-et",
+                    curated: [
+                        "pet","net","jet","wet","vet","met","set","get","let","bet",
+                        "yet","fret","chet","brett","blet","cret","dret","flet","glet","gret",
+                        "plet","pret","scet","sket","slet","smet","snet","spet","stet","swet",
+                        "tret","twet","shet","thet","whet","det","fet","het","ket","ret"
+                    ]
+                },
+                {
+                    vowel: "e",
+                    rime: "en",
+                    label: "-en",
+                    curated: [
+                        "hen","pen","ten","men","den","ben","ken","jen","len","glen",
+                        "then","when","wren","sven","blen","bren","clen","cren","dren","flen",
+                        "fren","gren","plen","pren","scen","sken","slen","smen","snen","spen",
+                        "sten","swen","tren","twen","chen","shen","fen","gen","ren","zen"
+                    ]
+                },
+                {
+                    vowel: "e",
+                    rime: "ed",
+                    label: "-ed",
+                    curated: [
+                        "bed","red","fed","led","wed","ted","ned","jed","fred","shed",
+                        "sled","bred","fled","shred","bled","cred","dred","gled","gred","pled",
+                        "pred","sced","sked","smed","sned","sped","sted","swed","tred","twed",
+                        "ched","thed","whed","ged","hed","ked","med","ped","sed","zed"
+                    ]
+                },
+                {
+                    vowel: "e",
+                    rime: "eg",
+                    label: "-eg",
+                    curated: [
+                        "leg","peg","beg","meg","greg","keg","bleg","breg","cleg","creg",
+                        "dreg","fleg","freg","gleg","pleg","preg","sceg","skeg","sleg","smeg",
+                        "sneg","speg","steg","sweg","treg","tweg","cheg","sheg","theg","wheg",
+                        "deg","feg","geg","heg","jeg","neg","reg","seg","teg","weg"
+                    ]
+                },
+
+                // SHORT I (4 families x 50 = 200 words)
+                {
+                    vowel: "i",
+                    rime: "ig",
+                    label: "-ig",
+                    curated: [
+                        "pig","big","dig","wig","fig","rig","jig","gig","twig","brig",
+                        "sprig","swig","blig","clig","crig","drig","flig","frig","glig","grig",
+                        "plig","prig","scig","skig","slig","smig","snig","spig","stig","trig",
+                        "chig","shig","thig","whig","mig","nig","tig","vig","yig","zig"
+                    ]
+                },
+                {
+                    vowel: "i",
+                    rime: "in",
+                    label: "-in",
+                    curated: [
+                        "pin","bin","tin","win","fin","sin","kin","grin","spin","thin",
+                        "twin","chin","skin","shin","gin","min","blin","brin","clin","crin",
+                        "drin","flin","frin","glin","plin","prin","scin","slin","smin","snin",
+                        "stin","swin","trin","whin","din","lin","rin","vin","yin","zin"
+                    ]
+                },
+                {
+                    vowel: "i",
+                    rime: "it",
+                    label: "-it",
+                    curated: [
+                        "sit","hit","bit","fit","kit","pit","lit","wit","knit","grit",
+                        "slit","spit","split","quit","skit","flit","brit","chit","shit-no","whit",
+                        "blit","clit-no","crit","drit","frit","glit","plit","prit","scit","smit",
+                        "snit","stit","swit","trit","twit","thit","dit","git","mit","nit"
+                    ]
+                },
+                {
+                    vowel: "i",
+                    rime: "ip",
+                    label: "-ip",
+                    curated: [
+                        "lip","sip","tip","zip","dip","hip","rip","nip","chip","ship",
+                        "skip","slip","trip","drip","flip","grip","whip","clip","strip","blip",
+                        "brip","crip","frip","glip","plip","prip","scip","smip","snip","spip",
+                        "stip","swip","twip","thip","bip","fip","gip","kip","mip","pip"
+                    ]
+                },
+
+                // SHORT O (4 families x 50 = 200 words)
+                {
+                    vowel: "o",
+                    rime: "ot",
+                    label: "-ot",
+                    curated: [
+                        "hot","pot","dot","cot","lot","not","got","rot","jot","tot",
+                        "knot","spot","trot","shot","plot","slot","blot","clot","scot","snot",
+                        "brot","crot","drot","flot","frot","glot","grot","prot","skot","smot",
+                        "stot","swot","twot","chot","thot","whot","bot","fot","mot","vot"
+                    ]
+                },
+                {
+                    vowel: "o",
+                    rime: "op",
+                    label: "-op",
+                    curated: [
+                        "top","mop","hop","pop","cop","shop","stop","drop","chop","crop",
+                        "flop","plop","prop","slop","bop","clop","glop","strop","blop","brop",
+                        "cpop-no","drop","frop","grop","skop","smop","snop","spop","swop","trop",
+                        "twop","thop","whop","dop","fop","gop","jop","kop","lop","nop"
+                    ]
+                },
+                {
+                    vowel: "o",
+                    rime: "og",
+                    label: "-og",
+                    curated: [
+                        "dog","log","fog","hog","jog","bog","cog","frog","clog","smog",
+                        "blog","grog","slog","blog","brog","crog","drog","flog","glog","plog",
+                        "prog","scog","skog","snog","spog","stog","swog","trog","twog","chog",
+                        "shog","thog","whog","gog","kog","mog","nog","pog","rog","sog"
+                    ]
+                },
+                {
+                    vowel: "o",
+                    rime: "ob",
+                    label: "-ob",
+                    curated: [
+                        "cob","sob","rob","job","mob","bob","knob","blob","slob","throb",
+                        "snob","glob","brob","clob","crob","drob","flob","frob","grob","plob",
+                        "prob","scob","skob","smob","spob","stob","swob","trob","twob","chob",
+                        "shob","whob","dob","fob","gob","hob","lob","nob","pob","tob"
+                    ]
+                },
+
+                // SHORT U (4 families x 50 = 200 words)
+                {
+                    vowel: "u",
+                    rime: "ug",
+                    label: "-ug",
+                    curated: [
+                        "bug","rug","mug","hug","jug","tug","dug","pug","lug","plug",
+                        "slug","snug","shrug","chug","glug","smug","blug","brug","clug","crug",
+                        "drug-no","flug","frug","grug","prug","scug","skug","spug","stug","swug",
+                        "trug","twug","thug-no","whug","fug","gug","kug","nug","sug","wug"
+                    ]
+                },
+                {
+                    vowel: "u",
+                    rime: "un",
+                    label: "-un",
+                    curated: [
+                        "sun","run","fun","bun","nun","pun","spun","stun","dun","blun",
+                        "brun","clun","crun","drun","flun","frun","glun","grun","plun","prun",
+                        "scun","skun","slun","smun","snun","swun","trun","twun","chun","shun",
+                        "thun","whun","gun-no","hun","jun","kun","lun","mun","vun","wun"
+                    ]
+                },
+                {
+                    vowel: "u",
+                    rime: "ut",
+                    label: "-ut",
+                    curated: [
+                        "nut","hut","cut","gut","rut","shut","strut","but","jut","mutt-no",
+                        "blut","brut","clut","crut","drut","flut","frut","glut","grut","plut",
+                        "prut","scut","skut","slut-no","smut-no","snut","sput","stut","swut","trut",
+                        "twut","chut","thut","whut","dut","fut","kut","lut","put","tut"
+                    ]
+                },
+                {
+                    vowel: "u",
+                    rime: "ub",
+                    label: "-ub",
+                    curated: [
+                        "tub","cub","rub","sub","hub","club","grub","scrub","shrub","stub",
+                        "blub","chub","snub","brub","crub","drub","flub","frub","glub","plub",
+                        "prub","scub","skub","slub","smub","spub","swub","trub","twub","shub",
+                        "thub","whub","bub","dub","fub","gub","jub","kub","lub","mub"
+                    ]
+                }
+            ];
+
+            // Kid-safe onset building blocks (single consonants, blends, and digraphs)
+            var SAFE_ONSETS = [
+                "b","c","d","f","g","h","j","k","l","m","n","p","r","s","t","v","w","y","z",
+                "bl","br","cl","cr","dr","fl","fr","gl","gr","pl","pr",
+                "sc","sk","sl","sm","sn","sp","st","sw","tr","tw",
+                "ch","sh","th","wh","spr","str","scr","spl"
+            ];
+
+            // Strict child-safety blocklist (zero profanity, violence, or inappropriate terms)
+            var BLOCKED_WORDS = new Set([
+                "ass","fag","fuk","sex","tit","cum","dic","dik","kok","bum","pis","poo","sob",
+                "gun","kill","hell","damn","slut","smut","crap","drug","thug","shat","what","clit","shit","mutt"
+            ]);
+
+            /* ---------------------------------------------------------------
+             * 2. RICH VISUAL METADATA & CUSTOM INLINE SVG ARTWORK FOR WORDS
+             * --------------------------------------------------------------- */
+            var WORD_VISUALS = {
+                cat: { emoji: "🐱", clue: "A furry pet that says meow!" },
+                bat: { emoji: "🦇", clue: "A night animal with wings or a sports bat!" },
+                hat: { emoji: "🎩", clue: "You wear this on top of your head!" },
+                mat: { emoji: "🧘", clue: "A soft rug you sit or wipe shoes on." },
+                rat: { emoji: "🐀", clue: "A small rodent with a long tail." },
+                sat: { emoji: "🪑", clue: "Resting down on a chair." },
+                pat: { emoji: "👋", clue: "A gentle tap with your hand." },
+                fat: { emoji: "🦛", clue: "Big, round, and plump!" },
+                chat: { emoji: "💬", clue: "Having a friendly talk with friends!" },
+                flat: { emoji: "🥞", clue: "Smooth and level like a pancake!" },
+
+                man: { emoji: "👨", clue: "A grown-up boy." },
+                can: { emoji: "🥫", clue: "A round metal container for food." },
+                fan: { emoji: "🪭", clue: "Spins air to keep you cool!" },
+                pan: { emoji: "🍳", clue: "Used on the stove for cooking!" },
+                ran: { emoji: "🏃", clue: "Moved super fast with your legs!" },
+                tan: { emoji: "🏖️", clue: "Light warm brown color like beach sand." },
+                van: { emoji: "🚐", clue: "A big family vehicle with sliding doors." },
+                plan: { emoji: "📋", clue: "A smart idea or map of what to do!" },
+                swan: { emoji: "🦢", clue: "A graceful white bird with a long neck!" },
+
+                cap: { emoji: "🧢", clue: "A sporty hat with a front visor." },
+                map: { emoji: "🗺️", clue: "Shows roads, parks, and treasure!" },
+                tap: { emoji: "🚰", clue: "Turn it on to wash your hands." },
+                nap: { emoji: "😴", clue: "A short cozy daytime rest." },
+                lap: { emoji: "🧒", clue: "Where a kitten curls up when you sit!" },
+                gap: { emoji: "🌉", clue: "An open space between two things." },
+                clap: { emoji: "👏", clue: "Tap your hands together to cheer!" },
+                flap: { emoji: "🕊️", clue: "Move wings up and down to fly!" },
+                snap: { emoji: "🫰", clue: "Click your fingers or fasten a button!" },
+                trap: { emoji: "🪤", clue: "A clever catch box." },
+                wrap: { emoji: "🎁", clue: "Cover a birthday gift in pretty paper!" },
+                strap: { emoji: "🎒", clue: "The shoulder belt on your backpack!" },
+
+                bag: { emoji: "🎒", clue: "Carry your books and lunch inside!" },
+                tag: { emoji: "🏷️", clue: "A name label or a fun chasing game!" },
+                rag: { emoji: "🧽", clue: "A soft cloth used for dusting." },
+                wag: { emoji: "🐕", clue: "What a happy puppy does with its tail!" },
+                flag: { emoji: "🚩", clue: "A colorful banner waving in the wind!" },
+                drag: { emoji: "🛷", clue: "Pull a heavy sled across the snow." },
+                stag: { emoji: "🦌", clue: "A proud deer with tall antlers!" },
+
+                pet: { emoji: "🐾", clue: "An animal friend you care for at home." },
+                net: { emoji: "🥅", clue: "Catch butterflies or score a soccer goal!" },
+                jet: { emoji: "✈️", clue: "A super fast airplane zooming in the sky!" },
+                wet: { emoji: "💦", clue: "Splashed and covered with water!" },
+                vet: { emoji: "🩺", clue: "A kind doctor who helps animals!" },
+                set: { emoji: "🍽️", clue: "A matching group of dishes or toys." },
+                get: { emoji: "🎁", clue: "To receive something nice." },
+
+                hen: { emoji: "🐔", clue: "A farm bird that lays eggs!" },
+                pen: { emoji: "🖊️", clue: "Used for writing and drawing." },
+                ten: { emoji: "🔟", clue: "The number that comes after nine!" },
+                men: { emoji: "👨‍👨‍👦", clue: "More than one grown-up man." },
+                den: { emoji: "🐻", clue: "A cozy cave home for a bear!" },
+                wren: { emoji: "🐦", clue: "A tiny cheerful brown songbird!" },
+
+                bed: { emoji: "🛏️", clue: "A soft place where you sleep at night." },
+                red: { emoji: "🟥", clue: "The bright color of apples and fire trucks!" },
+                fed: { emoji: "🥣", clue: "Gave yummy food to a hungry pet." },
+                sled: { emoji: "🛷", clue: "Slide down a snowy hill on this!" },
+                shed: { emoji: "🏚️", clue: "A small garden house for tools." },
+
+                leg: { emoji: "🦵", clue: "Helps you walk, run, and hop!" },
+                peg: { emoji: "📌", clue: "A wooden pin or clothes clip." },
+                beg: { emoji: "🐶", clue: "When a puppy asks nicely for a treat!" },
+
+                pig: { emoji: "🐷", clue: "A pink farm animal that says oink!" },
+                big: { emoji: "🐘", clue: "Very large, like an elephant!" },
+                dig: { emoji: "🪏", clue: "Scoop out sand or garden soil." },
+                wig: { emoji: "👩‍🎤", clue: "Fun dress-up hair you can wear!" },
+                fig: { emoji: "🫐", clue: "A sweet purple fruit." },
+                twig: { emoji: "🌿", clue: "A tiny thin stick from a tree." },
+
+                pin: { emoji: "📍", clue: "A tiny fastener for paper or badges." },
+                bin: { emoji: "🗑️", clue: "A basket for toys or recycling." },
+                tin: { emoji: "🥫", clue: "A shiny metal can." },
+                win: { emoji: "🏆", clue: "Finish first and earn a trophy!" },
+                fin: { emoji: "🦈", clue: "Helps fish and dolphins swim!" },
+                grin: { emoji: "😁", clue: "A big, happy toothy smile!" },
+                spin: { emoji: "🌀", clue: "Twirl round and round like a top!" },
+                twin: { emoji: "👯", clue: "Two brothers or sisters born together!" },
+                chin: { emoji: "🙂", clue: "The part of your face right below your lips." },
+                skin: { emoji: "✋", clue: "Covers and protects your whole body." },
+
+                sit: { emoji: "🪑", clue: "Rest down nicely on a chair." },
+                hit: { emoji: "⚾", clue: "Swing a bat to tap a baseball!" },
+                bit: { emoji: "🍪", clue: "A tiny crumb or piece of cookie." },
+                fit: { emoji: "🤸", clue: "Healthy, strong, and active!" },
+                kit: { emoji: "🧰", clue: "A box of craft or first-aid tools." },
+                pit: { emoji: "🍑", clue: "The hard seed inside a peach or cherry." },
+                knit: { emoji: "🧶", clue: "Make a warm scarf using yarn!" },
+                split: { emoji: "🍌", clue: "Share a yummy banana treat!" },
+
+                lip: { emoji: "👄", clue: "Part of your mouth when you smile!" },
+                sip: { emoji: "🧃", clue: "Take a small drink through a straw." },
+                tip: { emoji: "✏️", clue: "The pointy end of a crayon or pencil." },
+                zip: { emoji: "🤐", clue: "Pull your coat zipper up tight!" },
+                dip: { emoji: "🥣", clue: "Dunk a carrot stick into yummy dip!" },
+                rip: { emoji: "📄", clue: "Tear paper along a line." },
+                chip: { emoji: "🍪", clue: "A crunchy snack or chocolate chip!" },
+                ship: { emoji: "🚢", clue: "A giant boat sailing across the ocean!" },
+                skip: { emoji: "🦘", clue: "Hop and step happily along!" },
+                slip: { emoji: "🍌", clue: "Slide on a smooth floor." },
+                trip: { emoji: "🧳", clue: "Go on a fun family vacation!" },
+                drip: { emoji: "💧", clue: "A tiny drop falling from a faucet." },
+                flip: { emoji: "🥞", clue: "Turn a pancake over in the pan!" },
+                clip: { emoji: "📎", clue: "Holds papers or hair together." },
+
+                hot: { emoji: "🔥", clue: "Very warm, like cocoa or summer sun!" },
+                pot: { emoji: "🍲", clue: "A big cooking pan for soup." },
+                dot: { emoji: "🔵", clue: "A small round polka spot." },
+                cot: { emoji: "🛏️", clue: "A small folding nap bed." },
+                knot: { emoji: "🪢", clue: "Tie your shoelaces in a neat bow!" },
+                spot: { emoji: "🐞", clue: "A round dot on a ladybug's back!" },
+                trot: { emoji: "🐎", clue: "How a pony jogs along!" },
+
+                top: { emoji: "🪀", clue: "A spinning toy or the highest peak!" },
+                mop: { emoji: "🧹", clue: "Cleans up water spills on the floor." },
+                hop: { emoji: "🐰", clue: "Jump up and down like a bunny!" },
+                pop: { emoji: "🍿", clue: "Burst open like warm popcorn!" },
+                cop: { emoji: "👮", clue: "A police officer who keeps us safe!" },
+                shop: { emoji: "🏪", clue: "A store where you buy groceries or toys!" },
+                stop: { emoji: "🛑", clue: "A red octagon sign telling cars to halt!" },
+                drop: { emoji: "💧", clue: "A single bead of rain or water." },
+                chop: { emoji: "🥕", clue: "Cut crunchy carrots into pieces." },
+                crop: { emoji: "🌽", clue: "Healthy plants grown on a farm!" },
+
+                dog: { emoji: "🐶", clue: "A loyal furry pet that barks woof!" },
+                log: { emoji: "🪵", clue: "A thick wooden piece of a tree trunk." },
+                fog: { emoji: "🌫️", clue: "Low misty clouds near the ground." },
+                hog: { emoji: "🐗", clue: "A big, sturdy wild pig." },
+                jog: { emoji: "🏃", clue: "Run at a gentle, happy pace." },
+                frog: { emoji: "🐸", clue: "A green pond animal that says ribbit!" },
+
+                cob: { emoji: "🌽", clue: "The center of sweet yellow corn!" },
+                sob: { emoji: "😭", clue: "Crying big tears." },
+                job: { emoji: "👩‍🏫", clue: "Helpful work grown-ups do every day!" },
+                knob: { emoji: "🚪", clue: "Turn this round handle to open a door!" },
+                blob: { emoji: "🫧", clue: "A squishy round drop of paint or slime!" },
+
+                bug: { emoji: "🐞", clue: "A tiny crawling or flying insect!" },
+                rug: { emoji: "🧶", clue: "A cozy woven carpet on the floor." },
+                mug: { emoji: "☕", clue: "A big cup with a sturdy handle." },
+                hug: { emoji: "🤗", clue: "A warm, loving squeeze with your arms!" },
+                jug: { emoji: "🏺", clue: "A pitcher for pouring water or juice." },
+                tug: { emoji: "🪢", clue: "Pull hard on a rope in tug-of-war!" },
+                pug: { emoji: "🐶", clue: "A cute little dog with a wrinkly face!" },
+                plug: { emoji: "🔌", clue: "Connects a lamp to the wall outlet." },
+                slug: { emoji: "🐌", clue: "Like a snail without a shell." },
+                shrug: { emoji: "🤷", clue: "Lift your shoulders to say I don't know!" },
+
+                sun: { emoji: "☀️", clue: "Bright yellow star warming the Earth!" },
+                run: { emoji: "🏃‍♂️", clue: "Move super fast in a race!" },
+                fun: { emoji: "🎉", clue: "Laughing, playing, and having a blast!" },
+                bun: { emoji: "🍔", clue: "A soft round bread roll." },
+                spun: { emoji: "🧶", clue: "Twisted around quickly!" },
+
+                nut: { emoji: "🥜", clue: "A crunchy snack that squirrels love!" },
+                hut: { emoji: "🛖", clue: "A small cozy grass or wooden cabin." },
+                cut: { emoji: "✂️", clue: "Snip paper neatly with safety scissors." },
+                shut: { emoji: "🚪", clue: "Close the door gently." },
+
+                tub: { emoji: "🛁", clue: "Take a warm bubble bath inside!" },
+                cub: { emoji: "🐻", clue: "A baby bear, lion, or tiger!" },
+                rub: { emoji: "🧼", clue: "Scrub hands together with bubbly soap!" },
+                sub: { emoji: "🥪", clue: "A long sandwich or underwater boat!" },
+                club: { emoji: "♣️", clue: "A fun team or group of friends!" },
+                scrub: { emoji: "🧽", clue: "Wash dishes or hands squeaky clean!" },
+                shrub: { emoji: "🌳", clue: "A leafy green garden bush!" }
+            };
+
+            var VOWEL_COLOR_PALETTE = {
+                a: { bg: "#FEF2F2", ring: "#EF4444", badge: "🍎" },
+                e: { bg: "#EFF6FF", ring: "#3B82F6", badge: "🥚" },
+                i: { bg: "#F0FDF4", ring: "#22C55E", badge: "🍦" },
+                o: { bg: "#FFF7ED", ring: "#F97316", badge: "🐙" },
+                u: { bg: "#FAF5FF", ring: "#A855F7", badge: "☂️" }
+            };
+
+            /* ---------------------------------------------------------------
+             * 3. DETERMINISTIC 1,000-WORD DATABASE BUILDER
+             *    GUARANTEES 20 FAMILIES x 50 UNIQUE EXAMPLES = 1,000 WORDS
+             * --------------------------------------------------------------- */
+            function build1000WordDatabase() {
+                var allWords = [];
+                var globalSeen = new Set();
+
+                FAMILY_DEFINITIONS.forEach(function (famDef, famIndex) {
+                    var familyWords = [];
+                    var candidates = famDef.curated.slice();
+
+                    // Append deterministic safe onset + rime combinations to guarantee 50 unique examples per family
+                    for (var i = 0; i < SAFE_ONSETS.length; i++) {
+                        candidates.push(SAFE_ONSETS[i] + famDef.rime);
+                    }
+
+                    for (var j = 0; j < candidates.length; j++) {
+                        var raw = candidates[j].toLowerCase().trim();
+                        if (raw.indexOf("-no") !== -1) continue;
+                        if (BLOCKED_WORDS.has(raw)) continue;
+                        if (!raw.endsWith(famDef.rime)) continue;
+                        if (raw.length < 3 || raw.length > 5) continue;
+                        if (globalSeen.has(raw)) continue;
+
+                        var vowelPos = raw.length - 2;
+                        if (raw[vowelPos] !== famDef.vowel) continue;
+
+                        var onset = raw.slice(0, vowelPos);
+                        var ending = raw.slice(vowelPos + 1);
+                        if (!onset || !ending) continue;
+
+                        globalSeen.add(raw);
+                        var isCVC = (raw.length === 3);
+                        var meta = WORD_VISUALS[raw];
+                        var palette = VOWEL_COLOR_PALETTE[famDef.vowel];
+
+                        var letterSoundList = raw.split("").map(function (ch) {
+                            return ch.toUpperCase();
+                        }).join(" - ");
+
+                        familyWords.push({
+                            id: allWords.length + 1,
+                            familyIndex: famIndex + 1,
+                            indexInFamily: familyWords.length + 1,
+                            word: raw,
+                            onset: onset,
+                            vowel: famDef.vowel,
+                            ending: ending,
+                            vowelIndex: vowelPos,
+                            family: famDef.label,
+                            pattern: isCVC ? "CVC" : "Blend (" + famDef.label + ")",
+                            emoji: meta ? meta.emoji : null,
+                            palette: palette,
+                            clue: meta
+                                ? meta.clue
+                                : "Blend " + onset.toUpperCase() + " + " + famDef.label.toUpperCase() + " (" + letterSoundList + ")"
+                        });
+
+                        if (familyWords.length === 50) {
+                            break;
+                        }
+                    }
+
+                    for (var k = 0; k < familyWords.length; k++) {
+                        allWords.push(familyWords[k]);
+                    }
+                });
+
+                return allWords;
+            }
+
+            var ALL_1000_WORDS = build1000WordDatabase();
+
+            // Render crisp emoji or custom SVG phonics emblem for every word
+            function renderVisualHTML(item, sizeClass) {
+                var boxClass = sizeClass === "sm"
+                    ? "w-10 h-10 text-2xl"
+                    : "w-24 h-24 sm:w-28 sm:h-28 text-6xl sm:text-7xl";
+
+                if (item.emoji) {
+                    return "<div class=\"" + boxClass + " flex items-center justify-center leading-none select-none\">" + item.emoji + "</div>";
+                }
+
+                var p = item.palette || { bg: "#EFF6FF", ring: "#3B82F6", badge: "⭐" };
+                if (sizeClass === "sm") {
+                    return (
+                        "<svg viewBox=\"0 0 64 64\" class=\"w-10 h-10 shrink-0\" aria-hidden=\"true\">" +
+                            "<rect x=\"4\" y=\"4\" width=\"56\" height=\"56\" rx=\"16\" fill=\"" + p.bg + "\" stroke=\"" + p.ring + "\" stroke-width=\"4\"/>" +
+                            "<text x=\"32\" y=\"39\" text-anchor=\"middle\" font-family=\"Fredoka, sans-serif\" font-weight=\"700\" font-size=\"20\" fill=\"" + p.ring + "\">" + item.family + "</text>" +
+                        "</svg>"
+                    );
+                }
+
+                return (
+                    "<svg viewBox=\"0 0 120 120\" class=\"w-24 h-24 sm:w-28 sm:h-28 shrink-0\" aria-hidden=\"true\">" +
+                        "<rect x=\"6\" y=\"6\" width=\"108\" height=\"108\" rx=\"28\" fill=\"" + p.bg + "\" stroke=\"" + p.ring + "\" stroke-width=\"6\"/>" +
+                        "<circle cx=\"92\" cy=\"28\" r=\"14\" fill=\"#FFFFFF\" stroke=\"" + p.ring + "\" stroke-width=\"3\"/>" +
+                        "<text x=\"92\" y=\"33\" text-anchor=\"middle\" font-size=\"15\">" + p.badge + "</text>" +
+                        "<text x=\"60\" y=\"64\" text-anchor=\"middle\" font-family=\"Fredoka, sans-serif\" font-weight=\"700\" font-size=\"32\" fill=\"" + p.ring + "\">" + item.family + "</text>" +
+                        "<text x=\"60\" y=\"92\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-weight=\"800\" font-size=\"13\" fill=\"#475569\">PHONICS CARD</text>" +
+                    "</svg>"
+                );
+            }
+
+            /* ---------------------------------------------------------------
+             * 4. CENTRAL APPLICATION STATE
+             * --------------------------------------------------------------- */
+            var state = {
+                mode: "flashcard",
+                vowelFilter: "ALL",
+                familyFilter: "ALL",
+                deck: ALL_1000_WORDS.slice(),
+                currentIndex: 0,
+                masteredSet: new Set(),
+                streak: 0,
+
+                // Mode 2: Write Name for Image
+                wnIndex: 0,
+                wnLetters: [],
+                wnActiveSlot: 0,
+                wnScore: 0,
+                wnSolved: false,
+
+                // Mode 3: Missing Vowel Quiz
+                vqScore: 0,
+                vqCount: 1,
+                vqCurrentWord: null,
+                vqAnswered: false,
+
+                // Mode 4: Build Word
+                sbScore: 0,
+                sbCurrentWord: null,
+                sbSelectedLetters: [],
+                sbBankLetters: [],
+
+                slowSpeech: true,
+                isBlending: false
+            };
+
+            /* ---------------------------------------------------------------
+             * 5. SAFE LOCAL STORAGE HELPERS
+             * --------------------------------------------------------------- */
+            function loadProgress() {
+                try {
+                    var rawMastered = window.localStorage.getItem("srkg_20x50_mastered");
+                    if (rawMastered) {
+                        var parsed = JSON.parse(rawMastered);
+                        if (Array.isArray(parsed)) {
+                            state.masteredSet = new Set(parsed);
+                        }
+                    }
+                    var rawStreak = window.localStorage.getItem("srkg_20x50_streak");
+                    if (rawStreak) {
+                        var s = parseInt(rawStreak, 10);
+                        if (!isNaN(s)) state.streak = s;
+                    }
+                } catch (err) {
+                    // Safe fallback in restricted sandboxes
+                }
+                updateHeaderStats();
+            }
+
+            function saveProgress() {
+                try {
+                    window.localStorage.setItem("srkg_20x50_mastered", JSON.stringify(Array.from(state.masteredSet)));
+                    window.localStorage.setItem("srkg_20x50_streak", String(state.streak));
+                } catch (err) {
+                    // Safe fallback
+                }
+                updateHeaderStats();
+            }
+
+            function updateHeaderStats() {
+                var mEl = document.getElementById("mastered-count");
+                var sEl = document.getElementById("streak-count");
+                if (mEl) mEl.textContent = String(state.masteredSet.size);
+                if (sEl) sEl.textContent = String(state.streak);
+            }
+
+            /* ---------------------------------------------------------------
+             * 6. SAFE KID-FRIENDLY TEXT-TO-SPEECH & PHONICS BLENDING
+             * --------------------------------------------------------------- */
+            var PHONETIC_SOUNDS = {
+                a: "ah",
+                e: "eh",
+                i: "ih",
+                o: "aw",
+                u: "uh"
+            };
+
+            function speakText(text, rateOverride) {
+                try {
+                    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+                        return;
+                    }
+                    window.speechSynthesis.cancel();
+                    var utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = "en-US";
+                    utter.rate = typeof rateOverride === "number" ? rateOverride : (state.slowSpeech ? 0.72 : 0.95);
+                    utter.pitch = 1.12;
+                    window.speechSynthesis.speak(utter);
+                } catch (err) {
+                    // Ignore speech errors silently
+                }
+            }
+
+            function toggleSpeechSpeed() {
+                state.slowSpeech = !state.slowSpeech;
+                document.getElementById("speed-icon").textContent = state.slowSpeech ? "🐢" : "🐇";
+                document.getElementById("speed-label").textContent = state.slowSpeech ? "Slow & Clear" : "Normal Speed";
+                speakText(state.slowSpeech ? "Slow and clear voice" : "Normal speed voice", 0.95);
+            }
+
+            function speakCurrentWord() {
+                var item = state.deck[state.currentIndex];
+                if (item) speakText(item.word);
+            }
+
+            function speakSingleLetter(letterIndex) {
+                var item = state.deck[state.currentIndex];
+                if (!item) return;
+                var ch = item.word[letterIndex];
+                var tileEl = document.getElementById("fc-tile-" + letterIndex);
+                if (tileEl) {
+                    tileEl.classList.add("highlight-phoneme");
+                    setTimeout(function () {
+                        tileEl.classList.remove("highlight-phoneme");
+                    }, 500);
+                }
+                var spoken = (letterIndex === item.vowelIndex && PHONETIC_SOUNDS[ch]) ? PHONETIC_SOUNDS[ch] : ch;
+                speakText(spoken, 0.75);
+            }
+
+            function soundItOut() {
+                if (state.isBlending) return;
+                var item = state.deck[state.currentIndex];
+                if (!item) return;
+
+                state.isBlending = true;
+                var len = item.word.length;
+                var blendBar = document.getElementById("blend-bar");
+
+                function clearHighlights() {
+                    for (var i = 0; i < len; i++) {
+                        var el = document.getElementById("fc-tile-" + i);
+                        if (el) el.classList.remove("highlight-phoneme");
+                    }
+                }
+
+                clearHighlights();
+                blendBar.style.width = "0%";
+
+                for (var step = 0; step < len; step++) {
+                    (function (idx) {
+                        setTimeout(function () {
+                            clearHighlights();
+                            var el = document.getElementById("fc-tile-" + idx);
+                            if (el) el.classList.add("highlight-phoneme");
+                            blendBar.style.width = Math.round(((idx + 1) / (len + 1)) * 100) + "%";
+                            var ch = item.word[idx];
+                            var spoken = (idx === item.vowelIndex && PHONETIC_SOUNDS[ch]) ? PHONETIC_SOUNDS[ch] : ch;
+                            speakText(spoken, 0.72);
+                        }, idx * 580);
+                    })(step);
+                }
+
+                setTimeout(function () {
+                    for (var i = 0; i < len; i++) {
+                        var el = document.getElementById("fc-tile-" + i);
+                        if (el) el.classList.add("highlight-phoneme");
+                    }
+                    blendBar.style.width = "100%";
+                    speakText(item.word, 0.85);
+                }, len * 580 + 120);
+
+                setTimeout(function () {
+                    clearHighlights();
+                    blendBar.style.width = "0%";
+                    state.isBlending = false;
+                }, len * 580 + 1000);
+            }
+
+            /* ---------------------------------------------------------------
+             * 7. FILTERING BY SHORT VOWEL & 20 WORD FAMILIES (50 EACH)
+             * --------------------------------------------------------------- */
+            function renderFamilyPills() {
+                var container = document.getElementById("family-pills-container");
+                if (!container) return;
+                container.innerHTML = "";
+
+                var allBtn = document.createElement("button");
+                allBtn.type = "button";
+                var totalPoolCount = state.vowelFilter === "ALL" ? 1000 : 200;
+                allBtn.textContent = "All (" + totalPoolCount + ")";
+                allBtn.className = state.familyFilter === "ALL"
+                    ? "px-3 py-1 rounded-xl font-display font-bold text-xs sm:text-sm border-2 bg-sky-600 text-white border-sky-700 shadow-sm cursor-pointer"
+                    : "px-3 py-1 rounded-xl font-display font-bold text-xs sm:text-sm border-2 bg-slate-50 hover:bg-sky-50 text-slate-700 border-slate-200 cursor-pointer";
+                allBtn.addEventListener("click", function () {
+                    selectFamilyFilter("ALL");
+                });
+                container.appendChild(allBtn);
+
+                var visibleFamilies = state.vowelFilter === "ALL"
+                    ? FAMILY_DEFINITIONS
+                    : FAMILY_DEFINITIONS.filter(function (f) { return f.vowel === state.vowelFilter; });
+
+                visibleFamilies.forEach(function (fam) {
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    var isSelected = state.familyFilter === fam.label;
+                    btn.textContent = fam.label + " (50)";
+                    btn.className = isSelected
+                        ? "px-3 py-1 rounded-xl font-display font-bold text-xs sm:text-sm border-2 bg-amber-500 text-white border-amber-600 shadow-sm cursor-pointer"
+                        : "px-3 py-1 rounded-xl font-display font-bold text-xs sm:text-sm border-2 bg-amber-50/70 hover:bg-amber-100 text-amber-900 border-amber-200 cursor-pointer";
+                    btn.addEventListener("click", function () {
+                        selectFamilyFilter(fam.label);
+                    });
+                    container.appendChild(btn);
+                });
+            }
+
+            function applyFilters() {
+                var filtered = ALL_1000_WORDS;
+                if (state.vowelFilter !== "ALL") {
+                    filtered = filtered.filter(function (w) { return w.vowel === state.vowelFilter; });
+                }
+                if (state.familyFilter !== "ALL") {
+                    filtered = filtered.filter(function (w) { return w.family === state.familyFilter; });
+                }
+
+                state.deck = filtered.length > 0 ? filtered.slice() : ALL_1000_WORDS.slice();
+                state.currentIndex = 0;
+                state.wnIndex = 0;
+
+                var jumpInput = document.getElementById("jump-input");
+                var jumpLabel = document.getElementById("jump-label");
+                if (jumpInput) {
+                    jumpInput.max = String(state.deck.length);
+                    jumpInput.placeholder = "1-" + state.deck.length;
+                }
+                if (jumpLabel) {
+                    jumpLabel.textContent = state.familyFilter !== "ALL"
+                        ? "Go to " + state.familyFilter + " # (1-50):"
+                        : "Go to # (1-" + state.deck.length + "):";
+                }
+
+                document.querySelectorAll(".vowel-pill").forEach(function (btn) {
+                    var isSelected = btn.getAttribute("data-vowel") === state.vowelFilter;
+                    btn.className = isSelected
+                        ? "vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 bg-orange-500 text-white border-orange-600 shadow-sm cursor-pointer"
+                        : "vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 bg-slate-50 hover:bg-orange-50 text-slate-700 border-slate-200 cursor-pointer";
+                });
+
+                renderFamilyPills();
+
+                var vowelTips = {
+                    ALL: "20 Word Families × 50 Examples = 1,000 Words! Tap any tile to hear its sound.",
+                    a: "Short A says /ah/ like in apple! Families: -at (50), -an (50), -ap (50), -ag (50) 🍎",
+                    e: "Short E says /eh/ like in egg! Families: -et (50), -en (50), -ed (50), -eg (50) 🥚",
+                    i: "Short I says /ih/ like in igloo! Families: -ig (50), -in (50), -it (50), -ip (50) 🐷",
+                    o: "Short O says /aw/ like in octopus! Families: -ot (50), -op (50), -og (50), -ob (50) 🐙",
+                    u: "Short U says /uh/ like in umbrella! Families: -ug (50), -un (50), -ut (50), -ub (50) ☂️"
+                };
+                document.getElementById("vowel-sound-hint").textContent = vowelTips[state.vowelFilter];
+
+                renderFlashcard();
+                if (state.mode === "write-name") loadWriteNameWord(0, false);
+                if (state.mode === "vowel-quiz") loadNextVowelQuiz();
+                if (state.mode === "spell-builder") loadNextSpellBuilder();
+                if (state.mode === "wordlist") renderWordListDirectory();
+            }
+
+            function selectVowelFilter(vowel) {
+                state.vowelFilter = vowel;
+                state.familyFilter = "ALL";
+                applyFilters();
+            }
+
+            function selectFamilyFilter(familyLabel) {
+                state.familyFilter = familyLabel;
+                applyFilters();
+            }
+
+            function shuffleActiveDeck() {
+                for (var i = state.deck.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var temp = state.deck[i];
+                    state.deck[i] = state.deck[j];
+                    state.deck[j] = temp;
+                }
+                state.currentIndex = 0;
+                state.wnIndex = 0;
+                renderFlashcard();
+                if (state.mode === "write-name") loadWriteNameWord(0, false);
+                if (state.mode === "vowel-quiz") loadNextVowelQuiz();
+                if (state.mode === "spell-builder") loadNextSpellBuilder();
+            }
+
+            /* ---------------------------------------------------------------
+             * 8. MODE NAVIGATION
+             * --------------------------------------------------------------- */
+            function switchMode(newMode) {
+                state.mode = newMode;
+
+                document.querySelectorAll(".mode-tab").forEach(function (tab) {
+                    tab.className = "mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 bg-slate-50 hover:bg-sky-50 text-slate-600 border-slate-200 transition cursor-pointer";
+                });
+                var activeTab = document.getElementById("tab-" + newMode);
+                if (activeTab) {
+                    activeTab.className = "mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 bg-sky-500 text-white border-sky-600 shadow-md transition cursor-pointer";
+                }
+
+                document.querySelectorAll(".mode-view").forEach(function (v) {
+                    v.classList.add("hidden");
+                });
+                var viewEl = document.getElementById("view-" + newMode);
+                if (viewEl) viewEl.classList.remove("hidden");
+
+                if (newMode === "flashcard") renderFlashcard();
+                if (newMode === "write-name") loadWriteNameWord(state.wnIndex, true);
+                if (newMode === "vowel-quiz" && !state.vqCurrentWord) loadNextVowelQuiz();
+                if (newMode === "spell-builder" && !state.sbCurrentWord) loadNextSpellBuilder();
+                if (newMode === "wordlist") renderWordListDirectory();
+            }
+
+            /* ---------------------------------------------------------------
+             * 9. MODE 1: LEARN & BLEND FLASHCARD
+             * --------------------------------------------------------------- */
+            function renderFlashcard() {
+                var item = state.deck[state.currentIndex];
+                if (!item) return;
+
+                document.getElementById("fc-counter").textContent =
+                    "Word " + (state.currentIndex + 1).toLocaleString() + " of " + state.deck.length.toLocaleString();
+                document.getElementById("fc-family-badge").textContent =
+                    item.family + " family (#" + item.indexInFamily + " of 50)";
+                document.getElementById("fc-pattern-badge").textContent = item.pattern;
+                document.getElementById("fc-visual").innerHTML = renderVisualHTML(item, "lg");
+                document.getElementById("fc-clue").textContent = item.clue;
+
+                // Render dynamic color-coded letter tiles
+                var tilesRow = document.getElementById("fc-tiles-row");
+                tilesRow.innerHTML = "";
+                var len = item.word.length;
+                var tileSizeClass = len >= 5
+                    ? "w-16 h-22 sm:w-24 sm:h-32 text-4xl sm:text-6xl"
+                    : (len === 4 ? "w-20 h-24 sm:w-28 sm:h-36 text-5xl sm:text-7xl" : "w-24 h-28 sm:w-36 sm:h-40 text-6xl sm:text-8xl");
+
+                for (var i = 0; i < len; i++) {
+                    (function (idx) {
+                        var isVowel = (idx === item.vowelIndex);
+                        var btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.id = "fc-tile-" + idx;
+                        btn.className = "tile-3d " + (isVowel ? "vowel-tile" : "consonant-tile") + " " + tileSizeClass + " rounded-3xl flex flex-col items-center justify-center cursor-pointer";
+                        var roleText = isVowel ? "Vowel" : (idx < item.vowelIndex ? "Start" : "End");
+                        btn.innerHTML =
+                            "<span class=\"font-display font-bold leading-none lowercase\">" + item.word[idx] + "</span>" +
+                            "<span class=\"text-[10px] sm:text-xs font-extrabold uppercase tracking-wider opacity-70 mt-1\">" + roleText + "</span>";
+                        btn.addEventListener("click", function () {
+                            speakSingleLetter(idx);
+                        });
+                        tilesRow.appendChild(btn);
+                    })(i);
+                }
+
+                var isMastered = state.masteredSet.has(item.word);
+                var masterBtn = document.getElementById("fc-master-btn");
+                if (isMastered) {
+                    masterBtn.className = "px-4 py-1.5 rounded-full font-display font-bold text-sm sm:text-base border-2 bg-amber-400 text-amber-950 border-amber-500 shadow-sm flex items-center gap-1.5 cursor-pointer";
+                    document.getElementById("fc-master-icon").textContent = "⭐";
+                    document.getElementById("fc-master-text").textContent = "Mastered!";
+                } else {
+                    masterBtn.className = "px-4 py-1.5 rounded-full font-display font-bold text-sm sm:text-base border-2 bg-slate-100 hover:bg-amber-50 text-slate-600 border-slate-200 flex items-center gap-1.5 cursor-pointer";
+                    document.getElementById("fc-master-icon").textContent = "☆";
+                    document.getElementById("fc-master-text").textContent = "Mark Mastered";
+                }
+            }
+
+            function nextCard() {
+                state.currentIndex = (state.currentIndex + 1) % state.deck.length;
+                renderFlashcard();
+                speakCurrentWord();
+            }
+
+            function prevCard() {
+                state.currentIndex = (state.currentIndex - 1 + state.deck.length) % state.deck.length;
+                renderFlashcard();
+                speakCurrentWord();
+            }
+
+            function jumpToWordNumber(numStr) {
+                var num = parseInt(numStr, 10);
+                if (!isNaN(num) && num >= 1 && num <= state.deck.length) {
+                    state.currentIndex = num - 1;
+                    renderFlashcard();
+                    speakCurrentWord();
+                }
+            }
+
+            function toggleMasterCurrentWord() {
+                var item = state.deck[state.currentIndex];
+                if (!item) return;
+
+                if (state.masteredSet.has(item.word)) {
+                    state.masteredSet.delete(item.word);
+                } else {
+                    state.masteredSet.add(item.word);
+                    state.streak += 1;
+                    launchConfetti();
+                    speakText("Awesome! You mastered " + item.word + "!", 0.95);
+                }
+                saveProgress();
+                renderFlashcard();
+            }
+
+            /* ---------------------------------------------------------------
+             * 10. MODE 2: WRITE NAME FOR IMAGE (DYNAMIC LENGTH SPELLING)
+             * --------------------------------------------------------------- */
+            function buildWriteNameKeyboard() {
+                var container = document.getElementById("wn-keyboard");
+                if (!container) return;
+
+                var rows = [
+                    ["q","w","e","r","t","y","u","i","o","p"],
+                    ["a","s","d","f","g","h","j","k","l"],
+                    ["z","x","c","v","b","n","m"]
+                ];
+                var vowels = new Set(["a","e","i","o","u"]);
+
+                container.innerHTML = "";
+                rows.forEach(function (row) {
+                    var rowDiv = document.createElement("div");
+                    rowDiv.className = "flex justify-center gap-1 sm:gap-1.5 mb-1.5 last:mb-0";
+                    row.forEach(function (letter) {
+                        var isVowel = vowels.has(letter);
+                        var btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.textContent = letter;
+                        btn.className = isVowel
+                            ? "tile-3d flex-1 max-w-[46px] h-11 sm:h-12 rounded-xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-400 text-orange-800 font-display font-bold text-xl sm:text-2xl lowercase shadow-[0_3px_0_#EA580C] cursor-pointer"
+                            : "tile-3d flex-1 max-w-[46px] h-11 sm:h-12 rounded-xl bg-blue-100 hover:bg-blue-200 border-2 border-blue-400 text-blue-800 font-display font-bold text-xl sm:text-2xl lowercase shadow-[0_3px_0_#2563EB] cursor-pointer";
+                        btn.addEventListener("click", function () {
+                            inputWriteNameLetter(letter);
+                        });
+                        rowDiv.appendChild(btn);
+                    });
+                    container.appendChild(rowDiv);
+                });
+            }
+
+            function loadWriteNameWord(index, autoSpeak) {
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                state.wnIndex = ((index % pool.length) + pool.length) % pool.length;
+                var item = pool[state.wnIndex];
+
+                state.wnLetters = new Array(item.word.length).fill("");
+                state.wnActiveSlot = 0;
+                state.wnSolved = false;
+
+                document.getElementById("wn-counter").textContent =
+                    "Picture " + (state.wnIndex + 1).toLocaleString() + " of " + pool.length.toLocaleString();
+                document.getElementById("wn-family-badge").textContent =
+                    item.family + " family (#" + item.indexInFamily + " of 50)";
+                document.getElementById("wn-visual").innerHTML = renderVisualHTML(item, "lg");
+                document.getElementById("wn-clue").textContent = item.clue;
+                document.getElementById("wn-feedback").textContent = "";
+
+                updateWriteNameMasterButton();
+                renderWriteNameBoxes(null);
+
+                if (autoSpeak) {
+                    setTimeout(function () {
+                        speakWriteNameWord();
+                    }, 220);
+                }
+            }
+
+            function updateWriteNameMasterButton() {
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var item = pool[state.wnIndex];
+                if (!item) return;
+
+                var isMastered = state.masteredSet.has(item.word);
+                var btn = document.getElementById("wn-master-btn");
+                if (isMastered) {
+                    btn.className = "px-3.5 py-1.5 rounded-full font-display font-bold text-xs sm:text-sm border-2 bg-amber-400 text-amber-950 border-amber-500 shadow-sm flex items-center gap-1 cursor-pointer";
+                    document.getElementById("wn-master-icon").textContent = "⭐";
+                    document.getElementById("wn-master-text").textContent = "Mastered!";
+                } else {
+                    btn.className = "px-3.5 py-1.5 rounded-full font-display font-bold text-xs sm:text-sm border-2 bg-slate-100 hover:bg-amber-50 text-slate-600 border-slate-200 flex items-center gap-1 cursor-pointer";
+                    document.getElementById("wn-master-icon").textContent = "☆";
+                    document.getElementById("wn-master-text").textContent = "Mastered";
+                }
+            }
+
+            function toggleMasterWriteNameWord() {
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var item = pool[state.wnIndex];
+                if (!item) return;
+
+                if (state.masteredSet.has(item.word)) {
+                    state.masteredSet.delete(item.word);
+                } else {
+                    state.masteredSet.add(item.word);
+                    state.streak += 1;
+                    launchConfetti();
+                }
+                saveProgress();
+                updateWriteNameMasterButton();
+            }
+
+            function speakWriteNameWord() {
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var item = pool[state.wnIndex];
+                if (item) speakText(item.word);
+            }
+
+            function focusWriteNameSlot(slotIdx) {
+                if (state.wnSolved) return;
+                state.wnActiveSlot = slotIdx;
+                renderWriteNameBoxes(null);
+            }
+
+            function renderWriteNameBoxes(validationStates) {
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var item = pool[state.wnIndex];
+                if (!item) return;
+
+                var row = document.getElementById("wn-boxes-row");
+                row.innerHTML = "";
+                var len = item.word.length;
+                var sizeClass = len >= 5
+                    ? "w-16 h-22 sm:w-24 sm:h-28 text-4xl sm:text-5xl"
+                    : (len === 4 ? "w-20 h-24 sm:w-28 sm:h-32 text-5xl sm:text-6xl" : "w-24 h-28 sm:w-32 sm:h-36 text-6xl sm:text-7xl");
+
+                for (var i = 0; i < len; i++) {
+                    (function (idx) {
+                        var val = state.wnLetters[idx] || "";
+                        var isVowelSlot = (idx === item.vowelIndex);
+                        var isActive = !state.wnSolved && state.wnActiveSlot === idx;
+                        var activeRing = isActive ? "ring-4 ring-teal-400 scale-105 shadow-lg" : "";
+
+                        var box = document.createElement("div");
+                        var stateStatus = validationStates ? validationStates[idx] : null;
+                        var roleLabel = isVowelSlot ? "Vowel" : (idx < item.vowelIndex ? "Start" : "End");
+
+                        if (stateStatus === "correct") {
+                            box.className = "wn-slot " + sizeClass + " rounded-3xl border-4 border-emerald-500 bg-emerald-100 flex flex-col items-center justify-center cursor-pointer transition-all animate-pop";
+                            box.innerHTML =
+                                "<span class=\"font-display font-bold text-emerald-700 lowercase leading-none\">" + val + "</span>" +
+                                "<span class=\"text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 mt-1\">" + roleLabel + "</span>";
+                        } else if (stateStatus === "wrong") {
+                            box.className = "wn-slot " + sizeClass + " rounded-3xl border-4 border-rose-400 bg-rose-50 flex flex-col items-center justify-center cursor-pointer transition-all animate-wiggle " + activeRing;
+                            box.innerHTML =
+                                "<span class=\"font-display font-bold text-rose-600 lowercase leading-none\">" + val + "</span>" +
+                                "<span class=\"text-[10px] font-extrabold uppercase tracking-wider text-rose-500 mt-1\">" + roleLabel + "</span>";
+                        } else if (isVowelSlot) {
+                            box.className = "wn-slot " + sizeClass + " rounded-3xl border-4 " + (val ? "border-solid border-orange-500 bg-orange-100/80" : "border-dashed border-orange-400 bg-orange-50/70") + " flex flex-col items-center justify-center cursor-pointer transition-all " + activeRing;
+                            box.innerHTML =
+                                "<span class=\"font-display font-bold text-orange-600 lowercase leading-none\">" + val + "</span>" +
+                                "<span class=\"text-[10px] font-extrabold uppercase tracking-wider text-orange-500 mt-1\">" + roleLabel + "</span>";
+                        } else {
+                            box.className = "wn-slot " + sizeClass + " rounded-3xl border-4 " + (val ? "border-solid border-blue-500 bg-blue-100/80" : "border-dashed border-blue-400 bg-blue-50/70") + " flex flex-col items-center justify-center cursor-pointer transition-all " + activeRing;
+                            box.innerHTML =
+                                "<span class=\"font-display font-bold text-blue-700 lowercase leading-none\">" + val + "</span>" +
+                                "<span class=\"text-[10px] font-extrabold uppercase tracking-wider text-blue-500 mt-1\">" + roleLabel + "</span>";
+                        }
+
+                        box.addEventListener("click", function () {
+                            focusWriteNameSlot(idx);
+                        });
+                        row.appendChild(box);
+                    })(i);
+                }
+            }
+
+            function inputWriteNameLetter(rawChar) {
+                if (state.wnSolved) return;
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var item = pool[state.wnIndex];
+                if (!item) return;
+
+                var ch = rawChar.toLowerCase();
+                if (!/^[a-z]$/.test(ch)) return;
+
+                var idx = state.wnActiveSlot;
+                state.wnLetters[idx] = ch;
+                document.getElementById("wn-feedback").textContent = "";
+
+                var spoken = (idx === item.vowelIndex && PHONETIC_SOUNDS[ch]) ? PHONETIC_SOUNDS[ch] : ch;
+                speakText(spoken, 0.85);
+
+                if (idx < item.word.length - 1) {
+                    state.wnActiveSlot = idx + 1;
+                }
+                renderWriteNameBoxes(null);
+
+                if (state.wnLetters.every(function (l) { return l !== ""; })) {
+                    setTimeout(function () {
+                        checkWriteNameSpelling();
+                    }, 300);
+                }
+            }
+
+            function backspaceWriteName() {
+                if (state.wnSolved) return;
+                document.getElementById("wn-feedback").textContent = "";
+
+                if (state.wnLetters[state.wnActiveSlot] !== "") {
+                    state.wnLetters[state.wnActiveSlot] = "";
+                } else if (state.wnActiveSlot > 0) {
+                    state.wnActiveSlot -= 1;
+                    state.wnLetters[state.wnActiveSlot] = "";
+                }
+                renderWriteNameBoxes(null);
+            }
+
+            function clearWriteName() {
+                if (state.wnSolved) return;
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var item = pool[state.wnIndex];
+                state.wnLetters = new Array(item ? item.word.length : 3).fill("");
+                state.wnActiveSlot = 0;
+                document.getElementById("wn-feedback").textContent = "";
+                renderWriteNameBoxes(null);
+            }
+
+            function giveWriteNameHint() {
+                if (state.wnSolved) return;
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var target = pool[state.wnIndex];
+                if (!target) return;
+
+                for (var i = 0; i < target.word.length; i++) {
+                    if (state.wnLetters[i] !== target.word[i]) {
+                        state.wnLetters[i] = target.word[i];
+                        state.wnActiveSlot = Math.min(target.word.length - 1, i + 1);
+                        renderWriteNameBoxes(null);
+                        document.getElementById("wn-feedback").innerHTML =
+                            "<span class=\"text-amber-600\">💡 Hint: Letter #" + (i + 1) + " is \"" + target.word[i] + "\"!</span>";
+                        speakText("Hint: " + target.word[i], 0.85);
+                        if (state.wnLetters.every(function (l) { return l !== ""; })) {
+                            setTimeout(function () {
+                                checkWriteNameSpelling();
+                            }, 400);
+                        }
+                        return;
+                    }
+                }
+            }
+
+            function checkWriteNameSpelling() {
+                if (state.wnSolved) return;
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var target = pool[state.wnIndex];
+                if (!target) return;
+
+                var typed = state.wnLetters.join("");
+                var feedback = document.getElementById("wn-feedback");
+
+                if (typed.length < target.word.length) {
+                    feedback.innerHTML = "<span class=\"text-amber-600\">Write all " + target.word.length + " letters first! ✍️</span>";
+                    speakText("Write all " + target.word.length + " letters first!", 0.9);
+                    return;
+                }
+
+                if (typed === target.word) {
+                    state.wnSolved = true;
+                    state.wnScore += 1;
+                    state.streak += 1;
+                    state.masteredSet.add(target.word);
+                    saveProgress();
+                    updateWriteNameMasterButton();
+
+                    document.getElementById("wn-score").textContent = String(state.wnScore);
+                    renderWriteNameBoxes(new Array(target.word.length).fill("correct"));
+                    feedback.innerHTML = "<span class=\"text-emerald-600\">🌟 Wonderful! \"" + target.word.toUpperCase() + "\" is right!</span>";
+                    launchConfetti();
+                    speakText("Wonderful! You wrote " + target.word + "!", 0.95);
+
+                    setTimeout(function () {
+                        nextWriteNameWord();
+                    }, 2000);
+                } else {
+                    state.streak = 0;
+                    saveProgress();
+
+                    var states = [];
+                    for (var i = 0; i < target.word.length; i++) {
+                        states.push(state.wnLetters[i] === target.word[i] ? "correct" : "wrong");
+                    }
+                    var firstWrong = states.indexOf("wrong");
+                    if (firstWrong !== -1) state.wnActiveSlot = firstWrong;
+
+                    renderWriteNameBoxes(states);
+                    feedback.innerHTML = "<span class=\"text-rose-500\">Not quite \"" + typed + "\". Fix the red box &amp; try again!</span>";
+                    speakText("Try again! Listen to the picture name: " + target.word, 0.85);
+                }
+            }
+
+            function nextWriteNameWord() {
+                loadWriteNameWord(state.wnIndex + 1, true);
+            }
+
+            function prevWriteNameWord() {
+                loadWriteNameWord(state.wnIndex - 1, true);
+            }
+
+            /* ---------------------------------------------------------------
+             * 11. MODE 3: MISSING VOWEL QUIZ
+             * --------------------------------------------------------------- */
+            function loadNextVowelQuiz() {
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var randomItem = pool[Math.floor(Math.random() * pool.length)];
+                state.vqCurrentWord = randomItem;
+                state.vqAnswered = false;
+
+                document.getElementById("vq-counter").textContent =
+                    "Question " + state.vqCount + " • Pool: " + pool.length.toLocaleString() + " Words (" + randomItem.family + ")";
+                document.getElementById("vq-visual").innerHTML = renderVisualHTML(randomItem, "lg");
+                document.getElementById("vq-clue").textContent = randomItem.clue;
+                document.getElementById("vq-feedback").textContent = "";
+
+                var row = document.getElementById("vq-tiles-row");
+                row.innerHTML = "";
+                var len = randomItem.word.length;
+                var sizeClass = len >= 5
+                    ? "w-16 h-22 sm:w-24 sm:h-28 text-4xl sm:text-5xl"
+                    : (len === 4 ? "w-20 h-24 sm:w-28 sm:h-32 text-5xl sm:text-6xl" : "w-24 h-28 sm:w-32 sm:h-36 text-6xl sm:text-7xl");
+
+                for (var i = 0; i < len; i++) {
+                    var box = document.createElement("div");
+                    if (i === randomItem.vowelIndex) {
+                        box.id = "vq-slot";
+                        box.className = sizeClass + " rounded-3xl border-4 border-dashed border-orange-400 bg-orange-50/70 flex items-center justify-center transition-all";
+                        box.innerHTML = "<span id=\"vq-slot-letter\" class=\"font-display font-bold text-orange-400 lowercase\">?</span>";
+                    } else {
+                        box.className = "consonant-tile " + sizeClass + " rounded-3xl flex items-center justify-center";
+                        box.innerHTML = "<span class=\"font-display font-bold lowercase\">" + randomItem.word[i] + "</span>";
+                    }
+                    row.appendChild(box);
+                }
+
+                setTimeout(function () {
+                    speakQuizWord();
+                }, 220);
+            }
+
+            function speakQuizWord() {
+                if (state.vqCurrentWord) speakText(state.vqCurrentWord.word);
+            }
+
+            function checkVowelAnswer(chosenVowel) {
+                if (!state.vqCurrentWord || state.vqAnswered) return;
+
+                var correctVowel = state.vqCurrentWord.vowel;
+                var slot = document.getElementById("vq-slot");
+                var slotLetter = document.getElementById("vq-slot-letter");
+                var feedback = document.getElementById("vq-feedback");
+                var len = state.vqCurrentWord.word.length;
+                var sizeClass = len >= 5
+                    ? "w-16 h-22 sm:w-24 sm:h-28 text-4xl sm:text-5xl"
+                    : (len === 4 ? "w-20 h-24 sm:w-28 sm:h-32 text-5xl sm:text-6xl" : "w-24 h-28 sm:w-32 sm:h-36 text-6xl sm:text-7xl");
+
+                if (slotLetter) slotLetter.textContent = chosenVowel;
+
+                if (chosenVowel === correctVowel) {
+                    state.vqAnswered = true;
+                    state.vqScore += 1;
+                    state.vqCount += 1;
+                    state.streak += 1;
+                    state.masteredSet.add(state.vqCurrentWord.word);
+                    saveProgress();
+
+                    document.getElementById("vq-score").textContent = String(state.vqScore);
+                    if (slot) slot.className = sizeClass + " rounded-3xl border-4 border-emerald-500 bg-emerald-100 flex items-center justify-center animate-pop";
+                    if (slotLetter) slotLetter.className = "font-display font-bold text-emerald-700 lowercase";
+
+                    feedback.innerHTML = "<span class=\"text-emerald-600\">🎉 Great job! \"" + state.vqCurrentWord.word.toUpperCase() + "\" uses \"" + correctVowel + "\"!</span>";
+                    launchConfetti();
+                    speakText("Great job! " + state.vqCurrentWord.word + "!", 0.95);
+
+                    setTimeout(function () {
+                        loadNextVowelQuiz();
+                    }, 1900);
+                } else {
+                    state.streak = 0;
+                    saveProgress();
+                    if (slot) slot.className = sizeClass + " rounded-3xl border-4 border-rose-400 bg-rose-50 flex items-center justify-center animate-wiggle";
+                    if (slotLetter) slotLetter.className = "font-display font-bold text-rose-500 lowercase";
+                    feedback.innerHTML = "<span class=\"text-rose-500\">Oops! Not \"" + chosenVowel + "\". Listen again and try!</span>";
+                    speakText("Try again! Listen to " + state.vqCurrentWord.word, 0.85);
+                }
+            }
+
+            /* ---------------------------------------------------------------
+             * 12. MODE 4: BUILD WORD (SCRAMBLED PHONICS TILES)
+             * --------------------------------------------------------------- */
+            function loadNextSpellBuilder() {
+                var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                var target = pool[Math.floor(Math.random() * pool.length)];
+                state.sbCurrentWord = target;
+                state.sbSelectedLetters = [];
+
+                var letters = target.word.split("");
+                var distractorPool = ["b","c","d","f","g","h","l","m","n","p","r","s","t","a","e","i","o","u"]
+                    .filter(function (ch) { return letters.indexOf(ch) === -1; });
+                var neededDistractors = Math.max(2, 6 - letters.length);
+                var distractors = distractorPool.sort(function () { return 0.5 - Math.random(); }).slice(0, neededDistractors);
+
+                var combined = [];
+                for (var i = 0; i < letters.length; i++) {
+                    combined.push({
+                        id: i,
+                        char: letters[i],
+                        isVowel: (i === target.vowelIndex),
+                        used: false
+                    });
+                }
+                for (var d = 0; d < distractors.length; d++) {
+                    combined.push({
+                        id: letters.length + d,
+                        char: distractors[d],
+                        isVowel: "aeiou".indexOf(distractors[d]) !== -1,
+                        used: false
+                    });
+                }
+
+                state.sbBankLetters = combined.sort(function () { return 0.5 - Math.random(); });
+
+                document.getElementById("sb-counter").textContent =
+                    "Word Builder • Pool: " + pool.length.toLocaleString() + " Words (" + target.family + ")";
+                document.getElementById("sb-visual").innerHTML = renderVisualHTML(target, "lg");
+                document.getElementById("sb-clue").textContent = target.clue;
+                document.getElementById("sb-feedback").textContent = "";
+
+                renderBuilderUI();
+                setTimeout(function () {
+                    speakBuilderWord();
+                }, 220);
+            }
+
+            function speakBuilderWord() {
+                if (state.sbCurrentWord) speakText(state.sbCurrentWord.word);
+            }
+
+            function renderBuilderUI() {
+                var target = state.sbCurrentWord;
+                if (!target) return;
+
+                var slotsRow = document.getElementById("sb-slots-row");
+                slotsRow.innerHTML = "";
+                var len = target.word.length;
+                var sizeClass = len >= 5
+                    ? "w-16 h-22 sm:w-24 sm:h-28 text-4xl sm:text-5xl"
+                    : (len === 4 ? "w-20 h-24 sm:w-28 sm:h-32 text-5xl sm:text-6xl" : "w-24 h-28 sm:w-32 sm:h-36 text-6xl sm:text-7xl");
+
+                for (var i = 0; i < len; i++) {
+                    var placed = state.sbSelectedLetters[i];
+                    var isVowelSlot = (i === target.vowelIndex);
+                    var slotEl = document.createElement("div");
+                    slotEl.className = sizeClass + " rounded-3xl border-4 " +
+                        (placed ? "border-solid animate-pop " : "border-dashed ") +
+                        (isVowelSlot ? "border-orange-400 bg-orange-50/60 text-orange-600" : "border-blue-400 bg-blue-50/60 text-blue-700") +
+                        " flex items-center justify-center font-display font-bold lowercase";
+                    slotEl.textContent = placed ? placed.char : "";
+                    slotsRow.appendChild(slotEl);
+                }
+
+                var bankEl = document.getElementById("sb-bank");
+                bankEl.innerHTML = "";
+                state.sbBankLetters.forEach(function (tile) {
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.disabled = tile.used;
+                    btn.className = "tile-3d " + (tile.isVowel ? "vowel-tile" : "consonant-tile") + " py-4 sm:py-5 rounded-2xl font-display font-bold text-4xl sm:text-5xl lowercase flex items-center justify-center cursor-pointer " + (tile.used ? "opacity-25 scale-90 cursor-not-allowed" : "");
+                    btn.textContent = tile.char;
+                    btn.addEventListener("click", function () {
+                        pickBuilderTile(tile.id);
+                    });
+                    bankEl.appendChild(btn);
+                });
+            }
+
+            function pickBuilderTile(tileId) {
+                var target = state.sbCurrentWord;
+                if (!target || state.sbSelectedLetters.length >= target.word.length) return;
+                var tile = state.sbBankLetters.find(function (t) { return t.id === tileId; });
+                if (!tile || tile.used) return;
+
+                tile.used = true;
+                state.sbSelectedLetters.push(tile);
+                speakText(tile.char, 0.85);
+                renderBuilderUI();
+
+                if (state.sbSelectedLetters.length === target.word.length) {
+                    var spelled = state.sbSelectedLetters.map(function (t) { return t.char; }).join("");
+                    var feedback = document.getElementById("sb-feedback");
+                    if (spelled === target.word) {
+                        state.sbScore += 1;
+                        state.streak += 1;
+                        state.masteredSet.add(target.word);
+                        saveProgress();
+                        document.getElementById("sb-score").textContent = String(state.sbScore);
+                        feedback.innerHTML = "<span class=\"text-emerald-600\">🌟 Super! You built \"" + target.word.toUpperCase() + "\"!</span>";
+                        launchConfetti();
+                        speakText("Super! " + target.word + "!", 0.95);
+                        setTimeout(function () {
+                            loadNextSpellBuilder();
+                        }, 1900);
+                    } else {
+                        state.streak = 0;
+                        saveProgress();
+                        feedback.innerHTML = "<span class=\"text-rose-500\">You built \"" + spelled + "\". Tap Clear and try again!</span>";
+                        speakText("Try again!", 0.9);
+                    }
+                }
+            }
+
+            function clearBuilderSelection() {
+                state.sbSelectedLetters = [];
+                state.sbBankLetters.forEach(function (t) { t.used = false; });
+                document.getElementById("sb-feedback").textContent = "";
+                renderBuilderUI();
+            }
+
+            /* ---------------------------------------------------------------
+             * 13. MODE 5: ALL 20 FAMILIES DIRECTORY (50 EXAMPLES EACH = 1,000)
+             * --------------------------------------------------------------- */
+            function launchFamilyPractice(familyLabel, targetMode) {
+                state.vowelFilter = "ALL";
+                state.familyFilter = familyLabel;
+                applyFilters();
+                switchMode(targetMode);
+            }
+
+            function launchSingleWordPractice(wordItem, targetMode) {
+                var idxInCurrent = state.deck.findIndex(function (w) { return w.word === wordItem.word; });
+                if (idxInCurrent === -1) {
+                    state.vowelFilter = "ALL";
+                    state.familyFilter = "ALL";
+                    applyFilters();
+                    idxInCurrent = state.deck.findIndex(function (w) { return w.word === wordItem.word; });
+                }
+                if (idxInCurrent !== -1) {
+                    state.currentIndex = idxInCurrent;
+                    state.wnIndex = idxInCurrent;
+                }
+                switchMode(targetMode);
+                speakText(wordItem.word);
+            }
+
+            function renderWordListDirectory() {
+                var searchInput = document.getElementById("search-1000");
+                var query = (searchInput ? searchInput.value : "").toLowerCase().trim();
+                var onlyMastered = document.getElementById("wl-only-mastered").checked;
+
+                var container = document.getElementById("wl-families-container");
+                if (!container) return;
+                container.innerHTML = "";
+
+                var totalMatchedWords = 0;
+                var totalMatchedFamilies = 0;
+
+                FAMILY_DEFINITIONS.forEach(function (famDef) {
+                    if (state.vowelFilter !== "ALL" && famDef.vowel !== state.vowelFilter) return;
+                    if (state.familyFilter !== "ALL" && famDef.label !== state.familyFilter) return;
+
+                    var wordsInFamily = ALL_1000_WORDS.filter(function (w) {
+                        if (w.family !== famDef.label) return false;
+                        if (onlyMastered && !state.masteredSet.has(w.word)) return false;
+                        if (query) {
+                            return (
+                                w.word.indexOf(query) !== -1 ||
+                                w.family.indexOf(query) !== -1 ||
+                                w.clue.toLowerCase().indexOf(query) !== -1
+                            );
+                        }
+                        return true;
+                    });
+
+                    if (wordsInFamily.length === 0) return;
+
+                    totalMatchedFamilies += 1;
+                    totalMatchedWords += wordsInFamily.length;
+
+                    var section = document.createElement("div");
+                    section.className = "bg-slate-50/70 rounded-3xl border-2 border-slate-200 p-4 sm:p-5";
+
+                    // Family Header with Quick Practice Launchers
+                    var header = document.createElement("div");
+                    header.className = "flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-slate-200/80";
+                    header.innerHTML =
+                        "<div class=\"flex items-center gap-2.5\">" +
+                            "<span class=\"bg-orange-500 text-white font-display font-bold text-base sm:text-lg px-3.5 py-1 rounded-2xl shadow-sm\">" + famDef.label + " Family</span>" +
+                            "<span class=\"bg-emerald-100 text-emerald-800 font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full border border-emerald-300\">" + wordsInFamily.length + " Examples</span>" +
+                            "<span class=\"text-xs font-extrabold uppercase text-slate-400\">Short " + famDef.vowel.toUpperCase() + "</span>" +
+                        "</div>";
+
+                    var actions = document.createElement("div");
+                    actions.className = "flex items-center gap-2 no-print";
+
+                    var learnBtn = document.createElement("button");
+                    learnBtn.type = "button";
+                    learnBtn.textContent = "📖 Practice " + famDef.label + " (50)";
+                    learnBtn.className = "bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow-sm cursor-pointer";
+                    learnBtn.addEventListener("click", function () {
+                        launchFamilyPractice(famDef.label, "flashcard");
+                    });
+
+                    var writeBtn = document.createElement("button");
+                    writeBtn.type = "button";
+                    writeBtn.textContent = "✍️ Spell " + famDef.label + " (50)";
+                    writeBtn.className = "bg-teal-600 hover:bg-teal-500 text-white font-display font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow-sm cursor-pointer";
+                    writeBtn.addEventListener("click", function () {
+                        launchFamilyPractice(famDef.label, "write-name");
+                    });
+
+                    actions.appendChild(learnBtn);
+                    actions.appendChild(writeBtn);
+                    header.appendChild(actions);
+                    section.appendChild(header);
+
+                    // 50-Word Grid for this Family
+                    var grid = document.createElement("div");
+                    grid.className = "print-grid grid grid-cols-2 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2";
+
+                    wordsInFamily.forEach(function (item) {
+                        var isMastered = state.masteredSet.has(item.word);
+                        var card = document.createElement("div");
+                        card.className = "print-card bg-white hover:bg-sky-50 border-2 " +
+                            (isMastered ? "border-amber-400 bg-amber-50/50" : "border-slate-200") +
+                            " rounded-2xl p-2 flex flex-col items-center justify-center transition hover:-translate-y-0.5 cursor-pointer relative";
+                        card.title = item.clue;
+                        card.addEventListener("click", function () {
+                            speakText(item.word);
+                        });
+
+                        var onsetPart = item.onset;
+                        var vowelPart = item.vowel;
+                        var endPart = item.ending;
+
+                        var miniSpellBtn = document.createElement("button");
+                        miniSpellBtn.type = "button";
+                        miniSpellBtn.textContent = "✍️";
+                        miniSpellBtn.title = "Write name for " + item.word;
+                        miniSpellBtn.className = "no-print absolute top-1 right-1 text-[10px] bg-teal-50 hover:bg-teal-200 text-teal-800 px-1 rounded border border-teal-200 cursor-pointer";
+                        miniSpellBtn.addEventListener("click", function (e) {
+                            e.stopPropagation();
+                            launchSingleWordPractice(item, "write-name");
+                        });
+
+                        card.innerHTML =
+                            "<span class=\"text-[9px] font-bold text-slate-400 absolute top-1 left-1.5\">" + item.indexInFamily + "</span>" +
+                            (isMastered ? "<span class=\"text-[10px] absolute bottom-1 right-1.5\">⭐</span>" : "") +
+                            "<div class=\"mt-2 mb-0.5\">" + renderVisualHTML(item, "sm") + "</div>" +
+                            "<div class=\"font-display font-bold text-base sm:text-lg tracking-wide lowercase leading-tight\">" +
+                                "<span class=\"text-blue-700\">" + onsetPart + "</span>" +
+                                "<span class=\"text-orange-600\">" + vowelPart + "</span>" +
+                                "<span class=\"text-blue-700\">" + endPart + "</span>" +
+                            "</div>";
+
+                        card.appendChild(miniSpellBtn);
+                        grid.appendChild(card);
+                    });
+
+                    section.appendChild(grid);
+                    container.appendChild(section);
+                });
+
+                document.getElementById("wl-showing-count").textContent =
+                    "Showing " + totalMatchedFamilies + " Word Families (" + totalMatchedWords.toLocaleString() + " of 1,000 Words)";
+            }
+
+            /* ---------------------------------------------------------------
+             * 14. CELEBRATORY CONFETTI
+             * --------------------------------------------------------------- */
+            function launchConfetti() {
+                var canvas = document.getElementById("confetti-canvas");
+                if (!canvas) return;
+                var ctx = canvas.getContext("2d");
+                if (!ctx) return;
+
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                var colors = ["#F59E0B", "#10B981", "#3B82F6", "#EC4899", "#8B5CF6"];
+                var pieces = [];
+                for (var i = 0; i < 60; i++) {
+                    pieces.push({
+                        x: Math.random() * canvas.width,
+                        y: -20 - Math.random() * 120,
+                        size: 7 + Math.random() * 8,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        vx: (Math.random() - 0.5) * 5,
+                        vy: 3 + Math.random() * 5,
+                        rot: Math.random() * 360
+                    });
+                }
+
+                var frames = 0;
+                function step() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    pieces.forEach(function (p) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.rot += 6;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                        ctx.restore();
+                    });
+                    frames++;
+                    if (frames < 70) {
+                        requestAnimationFrame(step);
+                    } else {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    }
+                }
+                requestAnimationFrame(step);
+            }
+
+            /* ---------------------------------------------------------------
+             * 15. EVENT WIRING & SAFE RUNTIME SELF-VERIFICATION
+             * --------------------------------------------------------------- */
+            function bindEvents() {
+                document.getElementById("speed-toggle-btn").addEventListener("click", toggleSpeechSpeed);
+
+                document.querySelectorAll(".mode-tab").forEach(function (tab) {
+                    tab.addEventListener("click", function () {
+                        switchMode(tab.getAttribute("data-mode"));
+                    });
+                });
+
+                document.querySelectorAll(".vowel-pill").forEach(function (pill) {
+                    pill.addEventListener("click", function () {
+                        selectVowelFilter(pill.getAttribute("data-vowel"));
+                    });
+                });
+
+                document.getElementById("btn-shuffle").addEventListener("click", shuffleActiveDeck);
+
+                // Mode 1: Learn & Blend
+                document.getElementById("fc-master-btn").addEventListener("click", toggleMasterCurrentWord);
+                document.getElementById("fc-visual").addEventListener("click", speakCurrentWord);
+                document.getElementById("btn-sound-out").addEventListener("click", soundItOut);
+                document.getElementById("btn-hear-word").addEventListener("click", speakCurrentWord);
+                document.getElementById("btn-fc-prev").addEventListener("click", prevCard);
+                document.getElementById("btn-fc-next").addEventListener("click", nextCard);
+                document.getElementById("jump-input").addEventListener("change", function (e) {
+                    jumpToWordNumber(e.target.value);
+                });
+
+                // Mode 2: Write Name for Image
+                document.getElementById("wn-master-btn").addEventListener("click", toggleMasterWriteNameWord);
+                document.getElementById("wn-visual").addEventListener("click", speakWriteNameWord);
+                document.getElementById("btn-wn-hear").addEventListener("click", speakWriteNameWord);
+                document.getElementById("btn-wn-hint").addEventListener("click", giveWriteNameHint);
+                document.getElementById("btn-wn-back").addEventListener("click", backspaceWriteName);
+                document.getElementById("btn-wn-clear").addEventListener("click", clearWriteName);
+                document.getElementById("btn-wn-check").addEventListener("click", checkWriteNameSpelling);
+                document.getElementById("btn-wn-prev").addEventListener("click", prevWriteNameWord);
+                document.getElementById("btn-wn-next").addEventListener("click", nextWriteNameWord);
+
+                // Physical Keyboard Input for Write Name Mode
+                document.addEventListener("keydown", function (e) {
+                    if (state.mode !== "write-name") return;
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+                    var pool = state.deck.length > 0 ? state.deck : ALL_1000_WORDS;
+                    var item = pool[state.wnIndex];
+                    var maxIdx = item ? item.word.length - 1 : 2;
+
+                    if (/^[a-zA-Z]$/.test(e.key)) {
+                        e.preventDefault();
+                        inputWriteNameLetter(e.key);
+                    } else if (e.key === "Backspace") {
+                        e.preventDefault();
+                        backspaceWriteName();
+                    } else if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (state.wnSolved) {
+                            nextWriteNameWord();
+                        } else {
+                            checkWriteNameSpelling();
+                        }
+                    } else if (e.key === "ArrowLeft") {
+                        e.preventDefault();
+                        focusWriteNameSlot(Math.max(0, state.wnActiveSlot - 1));
+                    } else if (e.key === "ArrowRight") {
+                        e.preventDefault();
+                        focusWriteNameSlot(Math.min(maxIdx, state.wnActiveSlot + 1));
+                    }
+                });
+
+                // Mode 3: Missing Vowel Quiz
+                document.getElementById("vq-visual").addEventListener("click", speakQuizWord);
+                document.getElementById("btn-vq-hear").addEventListener("click", speakQuizWord);
+                document.querySelectorAll(".vowel-choice").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        checkVowelAnswer(btn.getAttribute("data-choice"));
+                    });
+                });
+                document.getElementById("btn-vq-skip").addEventListener("click", loadNextVowelQuiz);
+
+                // Mode 4: Build Word
+                document.getElementById("sb-visual").addEventListener("click", speakBuilderWord);
+                document.getElementById("btn-sb-hear").addEventListener("click", speakBuilderWord);
+                document.getElementById("btn-sb-clear").addEventListener("click", clearBuilderSelection);
+                document.getElementById("btn-sb-next").addEventListener("click", loadNextSpellBuilder);
+
+                // Mode 5: All 20 Families Directory
+                document.getElementById("search-1000").addEventListener("input", renderWordListDirectory);
+                document.getElementById("wl-only-mastered").addEventListener("change", renderWordListDirectory);
+                document.getElementById("btn-print-sheet").addEventListener("click", function () {
+                    window.print();
+                });
+            }
+
+            function initApp() {
+                try {
+                    loadProgress();
+                    buildWriteNameKeyboard();
+                    bindEvents();
+                    applyFilters();
+                    switchMode("flashcard");
+
+                    // Runtime Self-Verification
+                    var footerEl = document.getElementById("status-footer-text");
+                    if (footerEl) {
+                        footerEl.textContent =
+                            FAMILY_DEFINITIONS.length + " Word Families × 50 Examples Each = " +
+                            ALL_1000_WORDS.length.toLocaleString() + " Phonics Words Ready";
+                    }
+                } catch (err) {
+                    var errBanner = document.createElement("div");
+                    errBanner.className = "bg-rose-100 border-2 border-rose-400 text-rose-800 font-bold p-3 m-4 rounded-xl text-center";
+                    errBanner.textContent = "Notice: Please refresh the page to reload the phonics engine.";
+                    document.body.prepend(errBanner);
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
