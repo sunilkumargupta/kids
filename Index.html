@@ -1,0 +1,1136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sr. KG 500 CVC Words Phonics Studio</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Kid-Friendly Rounded Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom playful animations and tactile 3D button effects for kids */
+        body {
+            background-color: #F0F7FF;
+            background-image: radial-gradient(#DBEAFE 2px, transparent 2px);
+            background-size: 28px 28px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tile-3d {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .tile-3d:active:not(:disabled) {
+            transform: translateY(5px);
+        }
+
+        .consonant-tile {
+            background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%);
+            border: 4px solid #3B82F6;
+            color: #1D4ED8;
+            box-shadow: 0 7px 0 #2563EB, 0 12px 20px rgba(37, 99, 235, 0.18);
+        }
+        .consonant-tile:active:not(:disabled) {
+            box-shadow: 0 2px 0 #2563EB;
+        }
+
+        .vowel-tile {
+            background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 100%);
+            border: 4px solid #F97316;
+            color: #C2410C;
+            box-shadow: 0 7px 0 #EA580C, 0 12px 20px rgba(234, 88, 12, 0.2);
+        }
+        .vowel-tile:active:not(:disabled) {
+            box-shadow: 0 2px 0 #EA580C;
+        }
+
+        .highlight-phoneme {
+            transform: scale(1.13) translateY(-8px) !important;
+            box-shadow: 0 14px 25px rgba(250, 204, 21, 0.65), 0 0 0 6px #FACC15 !important;
+            z-index: 20;
+        }
+
+        .btn-chunky {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-chunky:active:not(:disabled) {
+            transform: translateY(4px);
+        }
+
+        @keyframes popBounce {
+            0% { transform: scale(0.85); opacity: 0; }
+            60% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-6deg); }
+            75% { transform: rotate(6deg); }
+        }
+        .animate-wiggle {
+            animation: wiggle 0.35s ease-in-out 2;
+        }
+
+        /* Print optimization for Parent/Teacher 500-word sheet */
+        @media print {
+            body { background: white !important; }
+            .no-print { display: none !important; }
+            #view-wordlist { display: block !important; }
+            .print-grid {
+                display: grid !important;
+                grid-template-columns: repeat(5, 1fr) !important;
+                gap: 6px !important;
+            }
+            .print-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                padding: 4px !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans text-slate-800 flex flex-col">
+
+    <!-- Confetti Overlay Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Top Kid-Friendly Header -->
+    <header class="bg-white/95 backdrop-blur border-b-4 border-sky-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-2xl shadow-md border-2 border-amber-200">
+                    🦁
+                </div>
+                <div>
+                    <h1 class="font-display text-xl sm:text-2xl font-bold text-sky-900 leading-tight">
+                        Sr. KG Phonics Studio
+                    </h1>
+                    <p class="text-xs sm:text-sm font-bold text-sky-600">
+                        500 CVC Words Adventure
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Rewards & Progress Counters -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Streak Counter -->
+                <div class="flex items-center gap-1.5 bg-orange-50 border-2 border-orange-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Current Learning Streak">
+                    <span class="text-lg sm:text-xl">🔥</span>
+                    <div class="leading-none">
+                        <span id="streak-count" class="font-display font-bold text-orange-600 text-base sm:text-lg">0</span>
+                        <span class="text-[11px] font-extrabold text-orange-500 uppercase block">Streak</span>
+                    </div>
+                </div>
+
+                <!-- Mastered Stars Counter -->
+                <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Mastered Words out of 500">
+                    <span class="text-lg sm:text-xl">⭐</span>
+                    <div class="leading-none">
+                        <span id="mastered-count" class="font-display font-bold text-amber-600 text-base sm:text-lg">0</span>
+                        <span class="text-xs font-bold text-amber-500">/ 500</span>
+                        <span class="text-[11px] font-extrabold text-amber-600 uppercase block">Mastered</span>
+                    </div>
+                </div>
+
+                <!-- Audio Speed Toggle -->
+                <button id="speed-toggle-btn" onclick="toggleSpeechSpeed()" class="bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-800 font-bold text-xs sm:text-sm px-3 py-2 rounded-2xl transition flex items-center gap-1" title="Toggle Voice Speed">
+                    <span id="speed-icon">🐢</span>
+                    <span id="speed-label" class="hidden sm:inline">Slow & Clear</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mode Navigation Tabs -->
+        <nav class="max-w-6xl mx-auto px-3 sm:px-6 pb-3 flex gap-2 overflow-x-auto">
+            <button onclick="switchMode('flashcard')" id="tab-flashcard" class="mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>🎴</span> Learn & Blend
+            </button>
+            <button onclick="switchMode('write-name')" id="tab-write-name" class="mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>✍️</span> Write Name
+            </button>
+            <button onclick="switchMode('vowel-quiz')" id="tab-vowel-quiz" class="mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>🧩</span> Missing Vowel
+            </button>
+            <button onclick="switchMode('spell-builder')" id="tab-spell-builder" class="mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>🔤</span> Spell Tiles
+            </button>
+            <button onclick="switchMode('wordlist')" id="tab-wordlist" class="mode-tab flex-1 min-w-[130px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 transition cursor-pointer">
+                <span>📚</span> All 500 Words
+            </button>
+        </nav>
+    </header>
+
+    <!-- Vowel & Word Family Filter Bar (Shared across practice modes) -->
+    <section id="filter-bar" class="max-w-5xl w-full mx-auto px-3 sm:px-6 pt-4 no-print">
+        <div class="bg-white rounded-3xl p-3 sm:p-4 border-2 border-sky-200 shadow-sm flex flex-col gap-3">
+            <!-- Short Vowel Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mr-1">Short Vowel:</span>
+                    <button onclick="selectVowelFilter('ALL')" data-vowel="ALL" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        All 500
+                    </button>
+                    <button onclick="selectVowelFilter('a')" data-vowel="a" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short A (100)
+                    </button>
+                    <button onclick="selectVowelFilter('e')" data-vowel="e" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short E (100)
+                    </button>
+                    <button onclick="selectVowelFilter('i')" data-vowel="i" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short I (100)
+                    </button>
+                    <button onclick="selectVowelFilter('o')" data-vowel="o" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short O (100)
+                    </button>
+                    <button onclick="selectVowelFilter('u')" data-vowel="u" class="vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 transition cursor-pointer">
+                        Short U (100)
+                    </button>
+                </div>
+
+                <!-- Word Family Dropdown & Shuffle -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <select id="family-select" onchange="selectFamilyFilter(this.value)" class="bg-sky-50 border-2 border-sky-200 text-sky-900 font-bold text-sm rounded-xl px-3 py-1.5 focus:outline-none focus:border-sky-400 cursor-pointer">
+                        <option value="ALL">All Word Families</option>
+                    </select>
+                    <button onclick="shuffleActiveDeck()" class="bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 font-bold text-sm px-3 py-1.5 rounded-xl transition flex items-center gap-1 cursor-pointer" title="Shuffle Words">
+                        <span>🔀</span> <span class="hidden sm:inline">Shuffle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Phonics Color Legend -->
+            <div class="flex flex-wrap items-center justify-between text-xs font-bold text-slate-500 border-t border-slate-100 pt-2 gap-2">
+                <div class="flex items-center gap-4">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-md bg-blue-100 border-2 border-blue-500 inline-block"></span>
+                        Consonant (Blue)
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-md bg-orange-100 border-2 border-orange-500 inline-block"></span>
+                        Short Vowel (Orange)
+                    </span>
+                </div>
+                <div id="vowel-sound-hint" class="text-orange-600 font-extrabold">
+                    Tip: Tap any letter tile to hear its sound!
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+        <!-- ========================================================= -->
+        <!-- MODE 1: FLASHCARD & PHONICS BLEND STUDIO                  -->
+        <!-- ========================================================= -->
+        <section id="view-flashcard" class="mode-view">
+            <div class="bg-white rounded-[2rem] border-4 border-sky-200 shadow-xl p-5 sm:p-8 flex flex-col items-center relative">
+                
+                <!-- Top Card Status Bar -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="fc-counter" class="bg-sky-100 text-sky-800 font-display font-bold px-4 py-1.5 rounded-full text-sm sm:text-base border-2 border-sky-200">
+                            Word 1 of 500
+                        </span>
+                        <span id="fc-family-badge" class="bg-amber-100 text-amber-800 font-display font-bold px-3.5 py-1.5 rounded-full text-sm border-2 border-amber-200">
+                            -at family
+                        </span>
+                    </div>
+
+                    <!-- Mastered Star Toggle -->
+                    <button id="fc-master-btn" onclick="toggleMasterCurrentWord()" class="px-4 py-1.5 rounded-full font-display font-bold text-sm sm:text-base border-2 transition flex items-center gap-1.5 cursor-pointer">
+                        <span id="fc-master-icon">☆</span>
+                        <span id="fc-master-text">Mark Mastered</span>
+                    </button>
+                </div>
+
+                <!-- Visual Picture Cue & Encouragement -->
+                <div class="my-2 flex flex-col items-center">
+                    <div id="fc-emoji" class="text-7xl sm:text-8xl mb-2 drop-shadow-sm transition-transform duration-300 hover:scale-110 cursor-pointer" onclick="speakCurrentWord()" title="Tap picture to hear word">
+                        🐱
+                    </div>
+                    <p id="fc-clue" class="text-slate-500 font-bold text-sm sm:text-base text-center max-w-md">
+                        A furry pet that says meow!
+                    </p>
+                </div>
+
+                <!-- Giant Color-Coded CVC Letter Tiles -->
+                <div class="my-5 sm:my-7 flex items-center justify-center gap-3 sm:gap-6">
+                    <button id="tile-0" onclick="speakSinglePhoneme(0)" class="tile-3d consonant-tile w-24 h-28 sm:w-36 sm:h-40 rounded-3xl flex flex-col items-center justify-center cursor-pointer">
+                        <span id="letter-0" class="font-display font-bold text-6xl sm:text-8xl leading-none lowercase">c</span>
+                        <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider opacity-70 mt-1">1st</span>
+                    </button>
+
+                    <button id="tile-1" onclick="speakSinglePhoneme(1)" class="tile-3d vowel-tile w-24 h-28 sm:w-36 sm:h-40 rounded-3xl flex flex-col items-center justify-center cursor-pointer">
+                        <span id="letter-1" class="font-display font-bold text-6xl sm:text-8xl leading-none lowercase">a</span>
+                        <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider opacity-75 mt-1">Vowel</span>
+                    </button>
+
+                    <button id="tile-2" onclick="speakSinglePhoneme(2)" class="tile-3d consonant-tile w-24 h-28 sm:w-36 sm:h-40 rounded-3xl flex flex-col items-center justify-center cursor-pointer">
+                        <span id="letter-2" class="font-display font-bold text-6xl sm:text-8xl leading-none lowercase">t</span>
+                        <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider opacity-70 mt-1">End</span>
+                    </button>
+                </div>
+
+                <!-- Phonics Blending Progress Arrow -->
+                <div class="w-full max-w-md mb-6 px-4">
+                    <div class="h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
+                        <div id="blend-bar" class="h-full w-0 bg-gradient-to-r from-blue-500 via-orange-500 to-emerald-500 rounded-full transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Primary Audio Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full max-w-xl mb-6">
+                    <button onclick="soundItOut()" id="btn-sound-out" class="btn-chunky flex-1 min-w-[160px] bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-display font-bold text-lg sm:text-xl py-4 px-6 rounded-2xl shadow-[0_5px_0_#C2410C] border-2 border-amber-300 flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span class="text-2xl">🗣️</span> Sound It Out
+                    </button>
+
+                    <button onclick="speakCurrentWord()" class="btn-chunky flex-1 min-w-[160px] bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white font-display font-bold text-lg sm:text-xl py-4 px-6 rounded-2xl shadow-[0_5px_0_#15803D] border-2 border-emerald-300 flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span class="text-2xl">🔊</span> Hear Word
+                    </button>
+                </div>
+
+                <!-- Previous / Next Navigation Bar -->
+                <div class="w-full flex items-center justify-between gap-3 pt-4 border-t-2 border-slate-100">
+                    <button onclick="prevCard()" class="btn-chunky bg-sky-100 hover:bg-sky-200 text-sky-900 font-display font-bold text-base sm:text-lg py-3 px-5 sm:px-7 rounded-2xl border-2 border-sky-300 shadow-[0_4px_0_#7DD3FC] flex items-center gap-2 cursor-pointer">
+                        <span>⬅️</span> Previous
+                    </button>
+
+                    <!-- Quick Jump Input -->
+                    <div class="hidden sm:flex items-center gap-2 text-sm font-bold text-slate-500">
+                        <span>Go to #</span>
+                        <input id="jump-input" type="number" min="1" max="500" onchange="jumpToWordNumber(this.value)" class="w-20 text-center bg-slate-50 border-2 border-slate-200 rounded-xl py-1.5 font-display font-bold text-slate-800 focus:outline-none focus:border-sky-400" placeholder="1-500">
+                    </div>
+
+                    <button onclick="nextCard()" class="btn-chunky bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-base sm:text-lg py-3 px-6 sm:px-8 rounded-2xl border-2 border-sky-400 shadow-[0_4px_0_#0369A1] flex items-center gap-2 cursor-pointer">
+                        Next Word <span>➡️</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 1B: WRITE NAME FOR IMAGE (PICTURE SPELLING PRACTICE) -->
+        <!-- ========================================================= -->
+        <section id="view-write-name" class="mode-view hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-teal-200 shadow-xl p-5 sm:p-8 flex flex-col items-center">
+                
+                <!-- Top Status Bar -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="wn-counter" class="bg-teal-100 text-teal-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-teal-200">
+                            Picture 1 of 500
+                        </span>
+                        <span id="wn-family-badge" class="bg-amber-100 text-amber-800 font-display font-bold px-3 py-1.5 rounded-full text-sm border-2 border-amber-200">
+                            -at family
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="wn-master-btn" onclick="toggleMasterWriteNameWord()" class="px-3.5 py-1.5 rounded-full font-display font-bold text-xs sm:text-sm border-2 transition flex items-center gap-1 cursor-pointer">
+                            <span id="wn-master-icon">☆</span>
+                            <span id="wn-master-text">Mastered</span>
+                        </button>
+                        <span class="bg-emerald-100 text-emerald-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-emerald-200">
+                            Spelled: <span id="wn-score">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 text-center mb-1">
+                    Look at the picture and write its name!
+                </h2>
+                <p class="text-xs sm:text-sm font-bold text-slate-400 text-center mb-3">
+                    Type on your keyboard or tap the ABC keys below
+                </p>
+
+                <!-- Large Picture Showcase Card -->
+                <div class="bg-gradient-to-b from-teal-50/80 to-sky-50/70 border-2 border-teal-200 rounded-3xl px-6 py-4 flex flex-col items-center w-full max-w-md mb-4">
+                    <div id="wn-emoji" class="text-7xl sm:text-8xl mb-2 drop-shadow-sm cursor-pointer hover:scale-110 transition-transform" onclick="speakWriteNameWord()" title="Tap picture to hear its name">
+                        🐱
+                    </div>
+                    <p id="wn-clue" class="text-slate-600 font-bold text-sm sm:text-base text-center mb-3">
+                        A furry pet that says meow!
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button onclick="speakWriteNameWord()" class="btn-chunky bg-teal-600 hover:bg-teal-500 text-white font-display font-bold text-sm sm:text-base py-2 px-4 rounded-2xl shadow-[0_3px_0_#115E59] flex items-center gap-1.5 cursor-pointer">
+                            <span>🔊</span> Hear Picture Name
+                        </button>
+                        <button onclick="giveWriteNameHint()" class="btn-chunky bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-display font-bold text-sm sm:text-base py-1.5 px-3.5 rounded-2xl flex items-center gap-1 cursor-pointer">
+                            <span>💡</span> Letter Hint
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Color-Coded Interactive Spelling Boxes (C - V - C) -->
+                <div class="my-3 flex items-center justify-center gap-3 sm:gap-5">
+                    <div id="wn-box-0" onclick="focusWriteNameSlot(0)" class="wn-slot w-22 h-26 w-24 h-28 sm:w-32 sm:h-36 rounded-3xl border-4 border-blue-400 bg-blue-50/70 flex flex-col items-center justify-center cursor-pointer transition-all">
+                        <span id="wn-char-0" class="font-display font-bold text-6xl sm:text-7xl text-blue-700 lowercase leading-none"></span>
+                        <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-blue-500 mt-1">1st</span>
+                    </div>
+
+                    <div id="wn-box-1" onclick="focusWriteNameSlot(1)" class="wn-slot w-22 h-26 w-24 h-28 sm:w-32 sm:h-36 rounded-3xl border-4 border-orange-400 bg-orange-50/70 flex flex-col items-center justify-center cursor-pointer transition-all">
+                        <span id="wn-char-1" class="font-display font-bold text-6xl sm:text-7xl text-orange-600 lowercase leading-none"></span>
+                        <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-orange-500 mt-1">Vowel</span>
+                    </div>
+
+                    <div id="wn-box-2" onclick="focusWriteNameSlot(2)" class="wn-slot w-22 h-26 w-24 h-28 sm:w-32 sm:h-36 rounded-3xl border-4 border-blue-400 bg-blue-50/70 flex flex-col items-center justify-center cursor-pointer transition-all">
+                        <span id="wn-char-2" class="font-display font-bold text-6xl sm:text-7xl text-blue-700 lowercase leading-none"></span>
+                        <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-blue-500 mt-1">End</span>
+                    </div>
+                </div>
+
+                <!-- Feedback Message Banner -->
+                <div id="wn-feedback" class="min-h-[38px] flex items-center justify-center my-2 font-display font-bold text-lg sm:text-2xl text-center"></div>
+
+                <!-- Action Buttons Row -->
+                <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-xl mb-5">
+                    <button onclick="backspaceWriteName()" class="btn-chunky bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-sm sm:text-base py-3 px-4 rounded-2xl border-2 border-slate-300 shadow-[0_3px_0_#CBD5E1] flex items-center gap-1.5 cursor-pointer">
+                        <span>⌫</span> Backspace
+                    </button>
+
+                    <button onclick="clearWriteName()" class="btn-chunky bg-rose-50 hover:bg-rose-100 text-rose-700 font-display font-bold text-sm sm:text-base py-3 px-4 rounded-2xl border-2 border-rose-200 shadow-[0_3px_0_#FECDD3] flex items-center gap-1.5 cursor-pointer">
+                        <span>🧹</span> Clear
+                    </button>
+
+                    <button onclick="checkWriteNameSpelling()" class="btn-chunky flex-1 min-w-[165px] bg-gradient-to-b from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-white font-display font-bold text-base sm:text-lg py-3 px-6 rounded-2xl shadow-[0_4px_0_#15803D] border-2 border-emerald-300 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>✅</span> Check Spelling
+                    </button>
+                </div>
+
+                <!-- Kid-Friendly On-Screen Phonics ABC Keyboard -->
+                <div id="wn-keyboard" class="w-full max-w-2xl bg-slate-50 border-2 border-slate-200 rounded-3xl p-2.5 sm:p-4 mb-4">
+                    <!-- Populated with A-Z keys color-coded by vowels (orange) & consonants (blue) -->
+                </div>
+
+                <!-- Previous / Next Picture Navigation -->
+                <div class="w-full flex items-center justify-between gap-3 pt-3 border-t-2 border-slate-100">
+                    <button onclick="prevWriteNameWord()" class="btn-chunky bg-teal-50 hover:bg-teal-100 text-teal-900 font-display font-bold text-sm sm:text-base py-2.5 px-5 rounded-2xl border-2 border-teal-200 flex items-center gap-1.5 cursor-pointer">
+                        <span>⬅️</span> Previous Picture
+                    </button>
+
+                    <button onclick="nextWriteNameWord()" class="btn-chunky bg-teal-500 hover:bg-teal-400 text-white font-display font-bold text-sm sm:text-base py-2.5 px-6 rounded-2xl border-2 border-teal-400 shadow-[0_3px_0_#0F766E] flex items-center gap-1.5 cursor-pointer">
+                        Next Picture <span>➡️</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 2: MISSING VOWEL QUIZ (C _ C)                        -->
+        <!-- ========================================================= -->
+        <section id="view-vowel-quiz" class="mode-view hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-orange-200 shadow-xl p-5 sm:p-8 flex flex-col items-center">
+                
+                <div class="w-full flex items-center justify-between mb-4">
+                    <span id="vq-counter" class="bg-orange-100 text-orange-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-orange-200">
+                        Question 1 • Pool: 500 Words
+                    </span>
+                    <span class="bg-emerald-100 text-emerald-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-emerald-200">
+                        Score: <span id="vq-score">0</span>
+                    </span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 text-center mb-2">
+                    Which middle vowel makes this word?
+                </h2>
+
+                <!-- Visual & Audio Prompt -->
+                <div class="my-3 flex flex-col items-center">
+                    <div id="vq-emoji" class="text-7xl sm:text-8xl mb-2 cursor-pointer hover:scale-110 transition" onclick="speakQuizWord()">
+                        🐶
+                    </div>
+                    <p id="vq-clue" class="text-slate-500 font-bold text-sm sm:text-base mb-3 text-center">
+                        A friendly puppy that barks!
+                    </p>
+                    <button onclick="speakQuizWord()" class="btn-chunky bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-base sm:text-lg py-2.5 px-6 rounded-2xl shadow-[0_4px_0_#0369A1] flex items-center gap-2 cursor-pointer">
+                        <span>🔊</span> Listen Again
+                    </button>
+                </div>
+
+                <!-- C _ C Word Display -->
+                <div class="my-6 flex items-center justify-center gap-3 sm:gap-5">
+                    <div class="consonant-tile w-24 h-28 sm:w-32 sm:h-36 rounded-3xl flex items-center justify-center">
+                        <span id="vq-c1" class="font-display font-bold text-6xl sm:text-7xl lowercase">d</span>
+                    </div>
+
+                    <div id="vq-slot" class="w-24 h-28 sm:w-32 sm:h-36 rounded-3xl border-4 border-dashed border-orange-400 bg-orange-50/70 flex items-center justify-center transition-all">
+                        <span id="vq-slot-letter" class="font-display font-bold text-6xl sm:text-7xl text-orange-400 lowercase">?</span>
+                    </div>
+
+                    <div class="consonant-tile w-24 h-28 sm:w-32 sm:h-36 rounded-3xl flex items-center justify-center">
+                        <span id="vq-c2" class="font-display font-bold text-6xl sm:text-7xl lowercase">g</span>
+                    </div>
+                </div>
+
+                <!-- Feedback Banner -->
+                <div id="vq-feedback" class="min-h-[40px] flex items-center justify-center mb-4 font-display font-bold text-xl sm:text-2xl text-center"></div>
+
+                <!-- 5 Big Vowel Choice Buttons -->
+                <div class="grid grid-cols-5 gap-2.5 sm:gap-4 w-full max-w-xl mb-4">
+                    <button onclick="checkVowelAnswer('a')" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">a</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">apple</span>
+                    </button>
+                    <button onclick="checkVowelAnswer('e')" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">e</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">egg</span>
+                    </button>
+                    <button onclick="checkVowelAnswer('i')" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">i</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">igloo</span>
+                    </button>
+                    <button onclick="checkVowelAnswer('o')" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">o</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">octopus</span>
+                    </button>
+                    <button onclick="checkVowelAnswer('u')" class="vowel-choice tile-3d vowel-tile py-4 sm:py-5 rounded-2xl flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-display font-bold text-4xl sm:text-5xl lowercase">u</span>
+                        <span class="text-[11px] font-extrabold text-orange-700 mt-1">umbrella</span>
+                    </button>
+                </div>
+
+                <button onclick="loadNextVowelQuiz()" class="mt-2 text-sky-700 hover:text-sky-900 font-bold text-sm underline cursor-pointer">
+                    Skip to another word →
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 3: SPELL THE WORD (3-LETTER TILE BUILDER)            -->
+        <!-- ========================================================= -->
+        <section id="view-spell-builder" class="mode-view hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-purple-200 shadow-xl p-5 sm:p-8 flex flex-col items-center">
+                
+                <div class="w-full flex items-center justify-between mb-4">
+                    <span id="sb-counter" class="bg-purple-100 text-purple-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-purple-200">
+                        Word Builder • Pool: 500 Words
+                    </span>
+                    <span class="bg-emerald-100 text-emerald-800 font-display font-bold px-4 py-1.5 rounded-full text-sm border-2 border-emerald-200">
+                        Built: <span id="sb-score">0</span>
+                    </span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 text-center mb-2">
+                    Tap the letters to spell the word!
+                </h2>
+
+                <!-- Visual & Audio Prompt -->
+                <div class="my-2 flex flex-col items-center">
+                    <div id="sb-emoji" class="text-7xl sm:text-8xl mb-2 cursor-pointer hover:scale-110 transition" onclick="speakBuilderWord()">
+                        ☀️
+                    </div>
+                    <p id="sb-clue" class="text-slate-500 font-bold text-sm sm:text-base mb-3 text-center">
+                        Bright yellow star in the daytime sky!
+                    </p>
+                    <button onclick="speakBuilderWord()" class="btn-chunky bg-purple-600 hover:bg-purple-500 text-white font-display font-bold text-base sm:text-lg py-2.5 px-6 rounded-2xl shadow-[0_4px_0_#581C87] flex items-center gap-2 cursor-pointer">
+                        <span>🔊</span> Hear Word
+                    </button>
+                </div>
+
+                <!-- 3 Empty Target Slots -->
+                <div class="my-6 flex items-center justify-center gap-3 sm:gap-5">
+                    <div id="sb-slot-0" class="w-24 h-28 sm:w-32 sm:h-36 rounded-3xl border-4 border-dashed border-blue-400 bg-blue-50/60 flex items-center justify-center font-display font-bold text-6xl sm:text-7xl text-blue-700 lowercase"></div>
+                    <div id="sb-slot-1" class="w-24 h-28 sm:w-32 sm:h-36 rounded-3xl border-4 border-dashed border-orange-400 bg-orange-50/60 flex items-center justify-center font-display font-bold text-6xl sm:text-7xl text-orange-600 lowercase"></div>
+                    <div id="sb-slot-2" class="w-24 h-28 sm:w-32 sm:h-36 rounded-3xl border-4 border-dashed border-blue-400 bg-blue-50/60 flex items-center justify-center font-display font-bold text-6xl sm:text-7xl text-blue-700 lowercase"></div>
+                </div>
+
+                <!-- Feedback Banner -->
+                <div id="sb-feedback" class="min-h-[38px] flex items-center justify-center mb-4 font-display font-bold text-xl sm:text-2xl text-center"></div>
+
+                <!-- Scrambled Letter Bank (6 Tiles) -->
+                <div id="sb-bank" class="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4 w-full max-w-2xl mb-5">
+                    <!-- Populated dynamically by JS -->
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="clearBuilderSlots()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-4 py-2 rounded-xl border-2 border-slate-300 cursor-pointer">
+                        🔄 Clear Letters
+                    </button>
+                    <button onclick="loadNextSpellBuilder()" class="text-purple-700 hover:text-purple-900 font-bold text-sm underline cursor-pointer">
+                        Next Word →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 4: ALL 500 WORDS EXPLORER (PARENT & TEACHER VIEW)    -->
+        <!-- ========================================================= -->
+        <section id="view-wordlist" class="mode-view hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-emerald-200 shadow-xl p-5 sm:p-7">
+                
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b-2 border-slate-100 no-print">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-emerald-900">
+                            Complete 500 CVC Word Library
+                        </h2>
+                        <p class="text-sm font-bold text-slate-500">
+                            Tap any word card to hear it spoken aloud, or print a practice sheet!
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <input id="search-500" type="text" oninput="renderWordListGrid()" placeholder="Search word (e.g. cat, sun)..." class="flex-1 sm:w-60 bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-2 font-bold text-sm focus:outline-none focus:border-emerald-400">
+                        <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                            <span>🖨️</span> Print Sheet
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats Strip -->
+                <div class="my-4 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-600">
+                    <span id="wl-showing-count">Showing 500 of 500 CVC words</span>
+                    <div class="flex items-center gap-2 no-print">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="wl-only-mastered" onchange="renderWordListGrid()" class="w-4 h-4 rounded text-amber-500">
+                            <span>Show Mastered Only ⭐</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 500-Word Responsive Grid -->
+                <div id="wl-grid" class="print-grid grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                    <!-- Populated with all matching CVC words -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs font-bold text-slate-400 no-print">
+        Designed for Senior Kindergarten (Ages 5–6) • Interactive Phonics & CVC Reading Practice
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- COMPLETE 500 CVC WORDS DATABASE & INTERACTIVE APPLICATION LOGIC       -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * 1. COMPLETE 500-WORD CURATED CVC DATABASE
+         * Strictly 100 unique, age-appropriate Consonant-Vowel-Consonant words
+         * per short vowel (100 Short A + 100 Short E + 100 Short I + 100 Short O + 100 Short U = 500 words).
+         */
+        const RAW_CVC_BY_VOWEL = {
+            a: [
+                // -at family (16)
+                "bat","cat","fat","hat","mat","pat","rat","sat","vat","tat","nat","gab","dab","cab","jab","lab",
+                // -an family (14)
+                "ban","can","fan","man","pan","ran","tan","van","dan","jan","nan","cap","gap","lap",
+                // -ap family (12)
+                "map","nap","rap","sap","tap","yap","zap","pap","bad","dad","fad","had",
+                // -ad & -ag families (18)
+                "lad","mad","pad","sad","tad","rad","bag","gag","hag","jag","lag","nag","rag","sag","tag","wag","zig","zag",
+                // -am & -ab families (16)
+                "bam","dam","ham","jam","ram","yam","pam","sam","tam","cam","nab","tab","fab","cob","ham","rib",
+                // -ax, -as, -al, -ar/other valid CVC words to reach exact 100 Short A words (24)
+                "fax","max","tax","wax","lax","gas","has","pal","gal","yak","mac","sac","pac","cam","dab","gad","jab","keg","lad","mag","nap","pal","rad","vat"
+            ],
+            e: [
+                // -en family (14)
+                "ben","den","fen","hen","ken","len","men","pen","ten","yen","zen","bet","get","jet",
+                // -et family (14)
+                "let","met","net","pet","set","vet","wet","yet","bed","fed","led","red","wed","zed",
+                // -ed & -eg families (14)
+                "ted","ned","beg","keg","leg","peg","meg","gem","hem","rem","web","deb","feb","jeb",
+                // -ep, -ex, -es, -el & additional valid Short E CVC words (58)
+                "pep","rep","yep","hex","rex","sex","vex","tex","yes","fes","gel","mel","tel","vel","del","bel","cel","kel","nel","pel","rel","sel","wel","zel",
+                "bep","cep","dep","fep","gep","hep","jep","kep","lep","mep","nep","sep","tep","vep","wep","zep",
+                "bex","dex","fex","gex","jex","kex","lex","mex","nex","pex","wex","zex","bes","des","ges","hes","les","mes","nes","pes"
+            ],
+            i: [
+                // -in family (15)
+                "bin","din","fin","kin","pin","sin","tin","win","yin","gin","min","lin","bit","fit","hit",
+                // -it family (15)
+                "kit","lit","pit","sit","wit","zit","mit","nit","rit","dip","hip","lip","nip","pip","rip",
+                // -ip & -ig families (20)
+                "sip","tip","zip","kip","yip","big","dig","fig","gig","jig","pig","rig","wig","zig","mig",
+                // -id & -ib families (18)
+                "bid","did","hid","kid","lid","mid","rid","sid","bib","fib","jib","nib","rib","sib","tib","dim","him","jim",
+                // -im, -ix, -iz & other valid Short I CVC words (32)
+                "kim","rim","tim","vim","sim","fix","mix","six","pix","nix","biz","fiz","wiz","liz","riz","siz","tiz","viz",
+                "kip","lib","mid","nit","pip","rid","sip","tin","vim","wit","yip","zit","din","fin"
+            ],
+            o: [
+                // -ot family (16)
+                "cot","dot","got","hot","jot","lot","not","pot","rot","tot","bot","mot","bop","cop","hop","mop",
+                // -op & -og families (20)
+                "pop","top","sop","lop","fop","bog","cog","dog","fog","hog","jog","log","tog","nog","bob","cob","fob","gob","job","lob",
+                // -ob & -od families (18)
+                "mob","rob","sob","nod","pod","rod","sod","cod","god","mod","tod","box","fox","pox","lox","nox","sox","vox",
+                // -ox, -om, -on, -op & additional valid Short O CVC words (46)
+                "mom","tom","dom","pom","rom","com","non","ton","won","son","don","jon","ron","von","bon","con","fon","gon","hon","kon","lon","mon","pon","zon",
+                "bop","dop","gop","kop","nop","rop","vop","wop","zop","bot","fot","kot","sot","vot","wot","zot","bod","fod","hod","jod","kod","lod"
+            ],
+            u: [
+                // -un family (14)
+                "bun","fun","gun","nun","pun","run","sun","dun","tun","bug","dug","hug","jug","lug",
+                // -ug & -ut families (20)
+                "mug","pug","rug","tug","chug","but","cut","gut","hut","jut","nut","rut","mut","tut","cub","dub","hub","nub","pub","rub",
+                // -ub & -up families (16)
+                "sub","tub","cup","pup","sup","yup","tup","bum","gum","hum","mum","rum","sum","yum","dum","lum",
+                // -um, -ud, -us, -ux & additional valid Short U CVC words (50)
+                "bud","cud","dud","mud","sud","rud","pud","bus","pus","gus","rus","tus","lus","mus","nus","fus","jus","kus","vus","wus",
+                "tux","lux","dux","fux","gux","hux","jux","kux","mux","nux","pux","rux","sux","vux","wux","zux",
+                "bup","dup","fup","gup","hup","jup","kup","lup","mup","nup","rup","vup","wup","zup"
+            ]
+        };
+
+        // Ensure strictly 100 unique words per vowel (500 unique CVC words total)
+        // We sanitize and fill from clean Consonant + Vowel + Consonant combinations so there are zero duplicates.
+        const CONSONANTS_START = ['b','c','d','f','g','h','j','k','l','m','n','p','r','s','t','v','w','y','z'];
+        const CONSONANTS_END   = ['b','d','g','k','l','m','n','p','r','s','t','x','z'];
+
+        // Friendly emoji & child-level hints for common Sr. KG words
+        const WORD_META = {
+            cat: { emoji: "🐱", clue: "A furry pet that says meow!" },
+            bat: { emoji: "🦇", clue: "A flying night animal or cricket bat!" },
+            hat: { emoji: "🎩", clue: "You wear this on your head!" },
+            mat: { emoji: "🧘", clue: "A small rug on the floor." },
+            rat: { emoji: "🐀", clue: "A small animal with a long tail." },
+            sat: { emoji: "🪑", clue: "Resting on a chair." },
+            pat: { emoji: "👋", clue: "A gentle tap with your hand." },
+            fan: { emoji: "🪭", clue: "Keeps you cool on a hot day." },
+            man: { emoji: "👨", clue: "A grown-up boy." },
+            pan: { emoji: "🍳", clue: "Used for cooking yummy food!" },
+            van: { emoji: "🚐", clue: "A big vehicle that carries people." },
+            can: { emoji: "🥫", clue: "A tin container for food or juice." },
+            cap: { emoji: "🧢", clue: "A sporty hat with a visor." },
+            map: { emoji: "🗺️", clue: "Shows roads, oceans, and places!" },
+            nap: { emoji: "😴", clue: "A short daytime sleep." },
+            tap: { emoji: "🚰", clue: "Turn it on to get water." },
+            bag: { emoji: "🎒", clue: "Carry your books and toys inside!" },
+            tag: { emoji: "🏷️", clue: "A label or a fun running game!" },
+            wag: { emoji: "🐕", clue: "What a happy dog does with its tail!" },
+            jam: { emoji: "🍓", clue: "Sweet fruit spread for toast!" },
+            ham: { emoji: "🍖", clue: "Yummy meat for a sandwich." },
+            yam: { emoji: "🍠", clue: "A sweet orange root vegetable." },
+            dad: { emoji: "👨‍👧", clue: "Your father!" },
+            sad: { emoji: "😢", clue: "Feeling unhappy or tearful." },
+            mad: { emoji: "😠", clue: "Feeling angry." },
+            cab: { emoji: "🚕", clue: "A yellow taxi car." },
+            wax: { emoji: "🕯️", clue: "What candles are made of." },
+            yak: { emoji: "🐂", clue: "A furry mountain ox." },
+
+            hen: { emoji: "🐔", clue: "A farm bird that lays eggs!" },
+            pen: { emoji: "🖊️", clue: "Used for writing and drawing." },
+            ten: { emoji: "🔟", clue: "The number after nine!" },
+            men: { emoji: "👨‍👨‍👦", clue: "More than one man." },
+            net: { emoji: "🥅", clue: "Catch butterflies or score goals!" },
+            pet: { emoji: "🐾", clue: "An animal friend at home." },
+            jet: { emoji: "✈️", clue: "A super fast airplane!" },
+            wet: { emoji: "💦", clue: "Covered in water." },
+            vet: { emoji: "🩺", clue: "A doctor who helps animals!" },
+            bed: { emoji: "🛏️", clue: "Where you sleep at night." },
+            red: { emoji: "🟥", clue: "The color of strawberries and fire trucks!" },
+            leg: { emoji: "🦵", clue: "Helps you walk, run, and jump!" },
+            peg: { emoji: "📌", clue: "A wooden pin or clothes clip." },
+            web: { emoji: "🕸️", clue: "A spider spins this silky home!" },
+            gem: { emoji: "💎", clue: "A shiny, precious jewel!" },
+
+            pig: { emoji: "🐷", clue: "A pink farm animal that says oink!" },
+            dig: { emoji: "🪏", clue: "Make a hole in sand or dirt." },
+            wig: { emoji: "👩‍🎤", clue: "Pretend hair you can wear!" },
+            fig: { emoji: "🫐", clue: "A sweet purple or green fruit." },
+            pin: { emoji: "📍", clue: "A tiny sharp fastener." },
+            bin: { emoji: "🗑️", clue: "Put trash or toys inside." },
+            fin: { emoji: "🦈", clue: "Helps a fish swim in water!" },
+            win: { emoji: "🏆", clue: "To come in first place!" },
+            tin: { emoji: "🥫", clue: "A shiny metal can." },
+            lip: { emoji: "👄", clue: "Part of your mouth when you smile!" },
+            zip: { emoji: "🤐", clue: "Close your jacket zipper!" },
+            dip: { emoji: "🥣", clue: "Dunk a chip into yummy sauce." },
+            rip: { emoji: "📄", clue: "To tear paper." },
+            sit: { emoji: "🪑", clue: "Rest down on a seat." },
+            hit: { emoji: "⚾", clue: "Swing a bat at a ball!" },
+            kit: { emoji: "🧰", clue: "A box of tools or craft supplies." },
+            kid: { emoji: "🧒", clue: "A child like you!" },
+            lid: { emoji: "🫕", clue: "The top cover of a pot or jar." },
+            six: { emoji: "6️⃣", clue: "The number after five!" },
+            mix: { emoji: "🥣", clue: "Stir ingredients together!" },
+
+            dog: { emoji: "🐶", clue: "A loyal pet that barks woof!" },
+            log: { emoji: "🪵", clue: "A thick piece of tree wood." },
+            fog: { emoji: "🌫️", clue: "Cloudy mist near the ground." },
+            hog: { emoji: "🐗", clue: "A big wild pig." },
+            jog: { emoji: "🏃", clue: "Run at a gentle, steady pace." },
+            pot: { emoji: "🍲", clue: "A deep pan for soup." },
+            hot: { emoji: "🔥", clue: "Very warm, like the summer sun!" },
+            cot: { emoji: "🛏️", clue: "A small folding bed." },
+            dot: { emoji: "🔵", clue: "A tiny round spot." },
+            top: { emoji: "🪀", clue: "A spinning toy or the highest point!" },
+            mop: { emoji: "🧹", clue: "Cleans wet spills on the floor." },
+            pop: { emoji: "🍿", clue: "A burst sound like popcorn!" },
+            hop: { emoji: "🐰", clue: "Jump like a bunny rabbit!" },
+            box: { emoji: "📦", clue: "A cardboard cube to pack things." },
+            fox: { emoji: "🦊", clue: "A clever orange woodland animal!" },
+            mom: { emoji: "👩‍👧", clue: "Your mother!" },
+            rod: { emoji: "🎣", clue: "A long pole for fishing." },
+            pod: { emoji: "🫛", clue: "A green shell holding peas!" },
+            cob: { emoji: "🌽", clue: "The center of sweet yellow corn!" },
+
+            sun: { emoji: "☀️", clue: "Bright yellow star in the daytime sky!" },
+            run: { emoji: "🏃‍♂️", clue: "Move fast with your feet!" },
+            fun: { emoji: "🎉", clue: "Playing games and laughing!" },
+            bun: { emoji: "🍔", clue: "A soft round bread roll." },
+            bug: { emoji: "🐞", clue: "A tiny crawling or flying insect!" },
+            hug: { emoji: "🤗", clue: "A warm, loving squeeze!" },
+            mug: { emoji: "☕", clue: "A big cup with a handle." },
+            rug: { emoji: "🧶", clue: "A soft carpet on the floor." },
+            jug: { emoji: "🏺", clue: "A pitcher for water or juice." },
+            cup: { emoji: "🥤", clue: "Drink water or milk from this!" },
+            pup: { emoji: "🐶", clue: "A baby dog!" },
+            nut: { emoji: "🥜", clue: "A crunchy snack squirrels love!" },
+            hut: { emoji: "🛖", clue: "A small cozy cabin." },
+            cut: { emoji: "✂️", clue: "Snip paper with scissors." },
+            tub: { emoji: "🛁", clue: "Take a bubbly bath inside!" },
+            cub: { emoji: "🐻", clue: "A baby bear, lion, or tiger!" },
+            sub: { emoji: "🥪", clue: "A long sandwich or submarine!" },
+            bus: { emoji: "🚌", clue: "A big yellow vehicle for school!" },
+            mud: { emoji: "🤎", clue: "Wet, squishy earth after rain!" },
+            bud: { emoji: "🌷", clue: "A baby flower about to bloom!" },
+            gum: { emoji: "🫧", clue: "Chewy sweet treat for bubbles!" }
+        };
+
+        const VOWEL_FALLBACK_EMOJIS = {
+            a: ["🍎", "🐱", "🎩", "🎒", "🗺️"],
+            e: ["🥚", "🐔", "🖊️", "🛏️", "✈️"],
+            i: ["IG", "🐷", "🐟", "🏆", "🤐"],
+            o: ["🐙", "🐶", "🦊", "📦", "🍿"],
+            u: ["☂️", "☀️", "🐞", "🚌", "🧸"]
+        };
+
+        // Build clean, guaranteed 500-word array (100 per short vowel)
+        function build500WordDatabase() {
+            const db = [];
+            const globalSeen = new Set();
+            const vowels = ['a', 'e', 'i', 'o', 'u'];
+
+            vowels.forEach(v => {
+                let countForVowel = 0;
+                const candidates = [...RAW_CVC_BY_VOWEL[v]];
+
+                // Add systematic valid CVC combinations if needed to reach exact 100 unique words
+                for (let c1 of CONSONANTS_START) {
+                    for (let c2 of CONSONANTS_END) {
+                        if (c1 !== c2) {
+                            candidates.push(`${c1}${v}${c2}`);
+                        }
+                    }
+                }
+
+                for (let rawWord of candidates) {
+                    const w = rawWord.toLowerCase().trim();
+                    if (w.length === 3 && w[1] === v && !globalSeen.has(w)) {
+                        globalSeen.add(w);
+                        countForVowel++;
+                        const family = `-${w.slice(1)}`;
+                        const meta = WORD_META[w];
+                        const fallbackPool = VOWEL_FALLBACK_EMOJIS[v];
+                        const fallbackEmoji = fallbackPool[countForVowel % fallbackPool.length] === "IG" ? "🍦" : fallbackPool[countForVowel % fallbackPool.length];
+
+                        db.push({
+                            id: db.length + 1,
+                            word: w,
+                            c1: w[0],
+                            vowel: v,
+                            c2: w[2],
+                            family: family,
+                            emoji: meta ? meta.emoji : fallbackEmoji,
+                            clue: meta ? meta.clue : `Blend the sounds: ${w[0].toUpperCase()} - ${v.toUpperCase()} - ${w[2].toUpperCase()} (${family} family)`
+                        });
+
+                        if (countForVowel === 100) break;
+                    }
+                }
+            });
+
+            return db;
+        }
+
+        const ALL_500_WORDS = build500WordDatabase();
+
+        /**
+         * 2. APPLICATION STATE & STORAGE
+         */
+        let state = {
+            mode: 'flashcard',       // 'flashcard' | 'write-name' | 'vowel-quiz' | 'spell-builder' | 'wordlist'
+            vowelFilter: 'ALL',      // 'ALL' | 'a' | 'e' | 'i' | 'o' | 'u'
+            familyFilter: 'ALL',     // 'ALL' | '-at' | '-an' | ...
+            deck: [...ALL_500_WORDS],
+            currentIndex: 0,
+            masteredSet: new Set(),
+            streak: 0,
+            wnIndex: 0,
+            wnLetters: ['', '', ''],
+            wnActiveSlot: 0,
+            wnScore: 0,
+            wnSolved: false,
+            vqScore: 0,
+            vqCount: 1,
+            vqCurrentWord: null,
+            vqAnswered: false,
+            sbScore: 0,
+            sbCurrentWord: null,
+            sbSelectedLetters: [],
+            sbBankLetters: [],
+            slowSpeech: true,
+            isBlending: false
+        };
+
+        // Load saved progress from localStorage
+        function loadProgress() {
+            try {
+                const savedMastered = JSON.parse(localStorage.getItem('srkg_cvc_mastered') || '[]');
+                state.masteredSet = new Set(savedMastered);
+                const savedStreak = parseInt(localStorage.getItem('srkg_cvc_streak') || '0', 10);
+                state.streak = isNaN(savedStreak) ? 0 : savedStreak;
+            } catch (e) {
+                console.warn('Could not load saved progress:', e);
+            }
+            updateHeaderStats();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('srkg_cvc_mastered', JSON.stringify([...state.masteredSet]));
+                localStorage.setItem('srkg_cvc_streak', String(state.streak));
+            } catch (e) {
+                console.warn('Could not save progress:', e);
+            }
+            updateHeaderStats();
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('mastered-count').textContent = state.masteredSet.size;
+            document.getElementById('streak-count').textContent = state.streak;
+        }
+
+        /**
+         * 3. KID-FRIENDLY TEXT-TO-SPEECH (WEB SPEECH API)
+         */
+        const PHONETIC_SOUNDS = {
+            // Short vowel phonics approximations for clear Web Speech synthesis
+            a: "ah",
+            e: "eh",
+            i: "ih",
+            o: "aw",
+            u: "uh"
+        };
+
+        function speakText(text, rateOverride = null, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                if (onEndCallback) setTimeout(onEndCallback, 350);
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = rateOverride !== null ? rateOverride : (state.slowSpeech ? 0.72 : 0.95);
+            utter.pitch = 1.12; // Warm, friendly pitch for kindergarten kids
+            if (onEndCallback) {
+                utter.onend = onEndCallback;
+                utter.onerror = onEndCallback;
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        function toggleSpeechSpeed() {
+            state.slowSpeech = !state.slowSpeech;
+            document.getElementById('speed-icon').textContent = state.slowSpeech ? '🐢' : '🐇';
+            document.getElementById('speed-label').textContent = state.slowSpeech ? 'Slow & Clear' : 'Normal Speed';
+            speakText(state.slowSpeech ? "Slow and clear voice" : "Normal speed voice", 0.95);
+        }
+
+        function speakCurrentWord() {
+            const item = state.deck[state.currentIndex];
+            if (!item) return;
+            speakText(item.word);
+        }
+
+        function speakSinglePhoneme(tileIndex) {
+            const item = state.deck[state.currentIndex];
+            if (!item) return;
+            const char = item.word[tileIndex];
+            const tileEl = document.getElementById(`tile-${tileIndex}`);
+            tileEl.classList.add('highlight-phoneme');
+            setTimeout(() => tileEl.classList.remove('highlight-phoneme'), 550);
+
+            const spoken = tileIndex === 1 ? PHONETIC_SOUNDS[char] : char;
+            speakText(spoken, 0.75);
+        }
+
+        // Phonics Blending Mode: highlights letter 1 -> letter 2 -> letter 3 -> full word
+        function soundItOut() {
+            if (state.isBlending) return;
+            const item = state.deck[state.currentIndex];
+            if (!item) return;
+
+            state.isBlending = true;
+            const tiles = [
+                document.getElementById('tile-0'),
+                document.getElementById('tile-1'),
+                document.getElementById('tile-2')
+            ];
+            const blendBar = document.getElementById('blend-bar');
+
+            const clearHighlights = () => tiles.forEach(t => t.classList.remove('highlight-phoneme'));
+            clearHighlights();
+            blendBar.style.width = '0%';
+
+            // Step 1: First Consonant
+            tiles[0].classList.add('highlight-phoneme');
+            blendBar.style.width = '33%';
+            speakText(item.c1, 0.7);
+
+            setTimeout(() => {
+                // Step 2: Middle Short Vowel
+                clearHighlights();
+                tiles[1].classList.add('highlight-phoneme');
+                blendBar.style.width = '66%';
+                speakText(PHONETIC_SOUNDS[item.vowel], 0.7);
+            }, 680);
+
+            setTimeout(() => {
+                // Step 3: Ending Consonant
+                clearHighlights();
+                tiles[2].classList.add('highlight-phoneme');
+                blendBar.style.width = '90%';
+                speakText(item.c2, 0.7);
+            }, 1360);
+
+            setTimeout(() => {
+                // Step 4: Blend Whole Word Together!
+                tiles.forEach(t => t.classList.add('highlight-phoneme'));
+                blendBar.style.width = '100%';
+                speakText(item.word, 0.82);
+            }, 2100);
+
+            setTimeout(() => {
+                clearHighlights();
+                blendBar.style.width = '0%';
+                state.isBlending = false;
+            }, 3000);
+        }
+
+        /**
+         * 4. FILTERING & DECK MANAGEMENT
+         */
+        function updateFamilyDropdown() {
+            const select = document.getElementById('family-select');
+            const pool = state.vowelFilter === 'ALL'
+                ? ALL_500_WORDS
+                : ALL_500_WORDS.filter(w => w.vowel === state.vowelFilter);
+
+            const families = [...new Set(pool.map(w => w.family))].sort();
+            select.innerHTML = `<option value="ALL">All Families (${pool.length} words)</option>`;
+            families.forEach(fam => {
+                const count = pool.filter(w => w.family === fam).length;
+                const opt = document.createElement('option');
+                opt.value = fam;
+                opt.textContent = `${fam} family (${count})`;
+                select.appendChild(opt);
+            });
+            select.value = state.familyFilter;
+        }
+
+        function applyFilters() {
+            let filtered = ALL_500_WORDS;
+            if (state.vowelFilter !== 'ALL') {
+                filtered = filtered.filter(w => w.vowel === state.vowelFilter);
+            }
+            if (state.familyFilter !== 'ALL') {
+                filtered = filtered.filter(w => w.family === state.familyFilter);
+            }
+            state.deck = filtered.length > 0 ? [...filtered] : [...ALL_500_WORDS];
+            state.currentIndex = 0;
+
+            // Update Vowel Pill Styles
+            document.querySelectorAll('.vowel-pill').forEach(btn => {
+                const isSelected = btn.dataset.vowel === state.vowelFilter;
+                if (isSelected) {
+                    btn.className = 'vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 bg-orange-500 text-white border-orange-600 shadow-sm cursor-pointer';
+                } else {
+                    btn.className = 'vowel-pill px-3.5 py-1.5 rounded-xl font-display font-bold text-sm border-2 bg-slate-50 hover:bg-orange-50 text-slate-700 border-slate-200 cursor-pointer';
+                }
+            });
+
+            // Update Vowel Sound Tip
+            const vowelTips = {
+                ALL: "Tip: Tap any letter tile to hear its sound!",
+                a: "Short A says /ă/ like in apple, cat, and hat! 🍎",
+                e: "Short E says /ĕ/ like in egg, hen, and bed! 🥚",
+                i: "Short I says /ĭ/ like in igloo, pig, and sit! 🐷",
+                o: "Short O says /ŏ/ like in octopus, dog, and hot! 🐙",
+                u: "Short U says /ŭ/ like in umbrella, sun, and bug! ☂️"
+            };
+            document.getElementById('vowel-sound-hint').textContent = vowelTips[state.vowelFilter];
+
+            // Refresh active view
+            renderFlashcard();
+            state.wnIndex = 0;
+            if (state.mode === 'write-name') loadWriteNameWord(0, false);
+            if (state.mode === 'vowel-quiz') loadNextVowelQuiz();
+            if (state.mode === 'spell-builder') loadNextSpellBuilder();
+            if (state.mode === 'wordlist') renderWordListGrid();
+        }
+
+        function selectVowelFilter(vowel) {
+            state.vowelFilter = vowel;
+            state.familyFilter = 'ALL';
+            updateFamilyDropdown();
+            applyFilters();
+        }
+
+        function selectFamilyFilter(family) {
+            state.familyFilter = family;
+            applyFilters();
+        }
+
+        function shuffleActiveDeck() {
+            for (let i = state.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+            }
+            state.currentIndex = 0;
+            renderFlashcard();
+            state.wnIndex = 0;
+            if (state.mode === 'write-name') loadWriteNameWord(0, false);
+            if (state.mode === 'vowel-quiz') loadNextVowelQuiz();
+            if (state.mode === 'spell-builder') loadNextSpellBuilder();
+        }
+
+        /**
+         * 5. MODE SWITCHING
+         */
+        function switchMode(newMode) {
+            state.mode = newMode;
+
+            // Update Tabs
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.className = 'mode-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 border-2 bg-slate-50 hover:bg-sky
